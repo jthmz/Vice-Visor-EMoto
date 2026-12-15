@@ -1,0 +1,3 @@
+# Private ride packages stay outside the public source tree.
+*.vvbike
+*.vvbike.sha256

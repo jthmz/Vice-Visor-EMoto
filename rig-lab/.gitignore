@@ -1,0 +1,10 @@
+/target/
+/ride-tests.exe
+/renderer-tests.exe
+/ride-tests.pdb
+/renderer-tests.pdb
+# Keep private geometry and per-bike mapping files out of commits.
+*.glb
+*.gltf
+*.bin
+*.json

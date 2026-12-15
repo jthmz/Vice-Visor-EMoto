@@ -61,6 +61,9 @@ With the game and launcher closed, open `%LOCALAPPDATA%\larp\data\7952987A` in F
 
 - Open the workbench and use **Compare wheelbase** to check axle spacing against the Light Bee X and Ultra Bee HP. Both buttons are measuring references. They leave your model unchanged.
 - [Size a GLB copy](rig-lab/SIZING.md) or [compare wheel centers with an authorized donor export](rig-lab/README.md). These tools run offline with Node.js. They do not install game models.
+- [Prepare a four-part bike](rig-lab/ARTICULATION.md) from a compatible flat export. The frame, steering and two wheels have separate pivots.
+- [Pack your own geometry](rig-lab/VVBK.md) for the experimental [Vice Visor fitting bay](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). We've ridden the Light Bee X on a Sanchez and the Ultra Bee on a Manchez in a separate Windows lab. Fit depends on your geometry. The preset installer includes no model files.
+- **Bike CVT** is an optional ride setting in the matching Vice Visor source build. Get on a motorcycle and open **F10 → Vehicle → Bike CVT**. It clears when you get off. The Garage pack stays compatible with the earlier power settings.
 - [Model sources, credits and conversion plan](MODELS.md)
 - [Garage guide for 0.3.1](https://github.com/jthmz/Vice-Visor/blob/vice-visor-v0.3.1/docs/garage.md)
 - Run `.\Test-Emoto.ps1` to exercise the installer on temporary profiles. Run `.\E-Moto.ps1 -Action Status` to count presets in the default profile without writing.

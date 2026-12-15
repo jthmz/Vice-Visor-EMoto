@@ -108,7 +108,7 @@ function resize(bytes,label,mapping) {
     originalMeters:report.sourceWheelbase,nominalMeters:target,measuredMeters:Number(checked.sourceWheelbase.toFixed(9)),
     uniformScale:factor,
     frontNode:report.wheels.front.sourceNode,rearNode:report.wheels.rear.sourceNode,
-    warnings:[...report.warnings,'Changing scale does not create a branded model, rider rig, physics or game asset.']
+    warnings:[...report.notes,...report.warnings,'Changing scale does not create a branded model, rider rig, physics or game asset.']
   }}
 }
 function main(args) {
@@ -132,4 +132,4 @@ if(require.main===module) {
   try { main(process.argv.slice(2)) }
   catch(e) { console.error(e.message);process.exitCode=1 }
 }
-module.exports={resize,sizingTemplate}
+module.exports={inspect,resize,sizingTemplate}

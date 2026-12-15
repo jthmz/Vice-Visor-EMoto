@@ -175,8 +175,9 @@ function fit(source,donor,map={source:template(source),donor:template(donor)}) {
   const scaled=rotation.map(v=>mul(v,scale))
   const offset=sub(b.rear.worldCenter,rotate(scaled,a.rear.worldCenter))
   const frame=[...scaled,offset]
-  const warnings=['Static +Y-up scene estimate. POSITION bounds are declared metadata, not a vertex or collision check.',
+  const notes=['Static +Y-up scene estimate. POSITION bounds are declared metadata, not a vertex or collision check.',
     'Roll is resolved from +Y. Confirm axle axes, wheel radius, tire contact, steering, rider, LODs and materials manually.']
+  const warnings=[]
   if(source.sha256===donor.sha256) warnings.push('Same file twice. This is a self-check only.')
   if([source,donor].some(scene=>scene.g.animations?.length)) warnings.push('Animations ignored. Only the initial scene pose was compared.')
   if(scale<0.75 || scale>1.25) warnings.push('Large scale change. Verify units and selected wheel nodes.')
@@ -217,7 +218,7 @@ function fit(source,donor,map={source:template(source),donor:template(donor)}) {
   return {status:'Alignment estimate only',engineReady:false,units:'glTF scene metres if authored to scale',
     matrixConvention:'column-major, column vectors',sourceSha256:source.sha256,donorSha256:donor.sha256,
     sourceWheelbase:a.wheelbase,donorWheelbase:b.wheelbase,uniformScale:scale,
-    sourceWorldToDonorWorld:flat(frame),wheels,warnings}
+    sourceWorldToDonorWorld:flat(frame),wheels,notes,warnings}
 }
 function main(args) {
   const wantMap=args[0]==='--template'

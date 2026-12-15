@@ -1,5 +1,7 @@
 # E-Moto axle fit
 
+Already have a reduced model with each mesh assigned to an assembly? [Prepare the frame, steering and wheels separately](ARTICULATION.md).
+
 Compare your own bike with an authorized donor export before adapting its wheels. The offline Node CLI prints a JSON report and never changes either bike. It needs Node.js 16 or newer and no packages. It reads only the local model and optional mapping files specified on the command line. It never fetches external buffers, textures or URIs.
 
 ## Try the included study
