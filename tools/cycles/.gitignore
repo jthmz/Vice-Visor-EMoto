@@ -1,0 +1,6 @@
+*
+!.gitignore
+!bee_finish.py
+!bee_studio.py
+!make_scene.py
+!README.md

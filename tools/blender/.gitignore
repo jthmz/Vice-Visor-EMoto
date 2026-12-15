@@ -1,0 +1,7 @@
+# Only the public authoring tools belong here. Never stage local assets or builds.
+*
+!/.gitignore
+!/README.md
+!/prepare-bike.cjs
+!/repair.py
+!/test-blender.cjs

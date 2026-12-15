@@ -2,6 +2,10 @@
 
 The goal is a bike that looks right at a stop, turns its front wheel with the fork, aligns the rider's hands and feet, and rolls on the actual tire contact patches.
 
+## Models used in the Windows lab
+
+The private Light Bee X and Ultra Bee tests began with the **MAXAPACITY Sur-Ron 3D Model Pack**. Credit to MAXAPACITY for the procedural visualization models. Joe Martin’s Vice Visor project adds the reduced bike assemblies, fitting, materials and runtime rendering. The source files and converted bikes stay private. The models listed below are separate research references.
+
 ## Download candidates
 
 **Visual reference.** [Sur Ron 2023 Motorcycle by colcrea3d](https://sketchfab.com/3d-models/sur-ron-2023-motorcycle-24f9303aab8843cd97de57b9e983ffb8) has 159,112 faces. [Sketchfab's public record](https://api.sketchfab.com/v3/models/24f9303aab8843cd97de57b9e983ffb8) lists no download or license. Use the viewer to check proportions. Ask the creator for the editable file and permission to adapt and distribute it before including it in a public mod.

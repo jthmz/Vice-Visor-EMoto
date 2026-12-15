@@ -1,0 +1,14 @@
+# Editor output and private inspection assets. Keep the project source only.
+*
+!/.gitignore
+!/README.md
+!/ViceBikeStudio.uproject
+!/stage.py
+!/Open-BikeStudio.ps1
+!/test_stage.py
+!/Config/
+!/Config/DefaultEngine.ini
+!/Content/
+!/Content/Python/
+!/Content/Python/build_bike_stage.py
+!/Content/Python/bike_geometry.py

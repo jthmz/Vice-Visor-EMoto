@@ -1,3 +1,17 @@
 # Private ride packages stay outside the public source tree.
 *.vvbike
 *.vvbike.sha256
+
+# Creator inputs and editor outputs can contain third-party models.
+# Already tracked showroom examples remain tracked.
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.mtl
+*.blend
+*.blend[0-9]*
+*.uasset
+*.umap
+*.zip
+__pycache__/

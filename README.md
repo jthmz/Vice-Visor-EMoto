@@ -17,7 +17,7 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 
 **What changes in the game?** The pack adds three saved Garage designs using the game's existing Sanchez, Manchez and Enduro. The bikes keep their original engine sounds, gearing and tires. Paint can vary with lighting and the model's available surfaces. Your stock spawns stay the same.
 
-The 3D showroom uses a generic electric dirt bike. The **Surron Light Bee X** and **Ultra Bee** are [candidates for a future conversion](MODELS.md). Neither branded model is included. Showroom paint edits and race numbers stay in the viewer.
+**Looking for the Surrons?** We've ridden the **Light Bee X** and **Ultra Bee** in a separate Windows lab with private models. [See how the in-game fitting bay works](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). The ZIP includes the Garage presets, a generic electric bike for the showroom and tools for creators who have their own models. It includes neither branded mesh. Showroom paint edits and race numbers stay in the viewer.
 
 ## Ride in game
 
@@ -58,6 +58,19 @@ With the game and launcher closed, open `%LOCALAPPDATA%\larp\data\7952987A` in F
 - **Undo** · Remove manually added builds individually in F10. Automatic backups from the installer sit beside the Garage as `garage.txt.*.bak`.
 
 ## For creators
+
+### From the studio to the street
+
+| Step | What to check |
+| --- | --- |
+| [Prepare your mesh in Blender](tools/blender/README.md) | Check the seams and finish. Keep the axle centers, steering pivot and material assignments intact. Work on a copy and save the measurements alongside it. |
+| [Build the Electric Division scene](tools/cycles/README.md) | Place both bikes under the same seven lights in Blender. Compare the finishes, inspect the tire shadows and keep a reference render beside the game. |
+| [Review the pair in Unreal Engine](tools/unreal/README.md) | Compare proportions and shadows on a common floor. The review scene is optional. Players can run Vice Visor without Unreal Editor. |
+| [Make a local bike pack](rig-lab/VVBK.md) | Start with a parked bike. Compare the tire contact, seat and bars to the original motorcycle, then check the rider in a separate test profile. |
+
+Vice Visor draws the in-game model using its own renderer. A change in a studio scene reaches the game only through a compatible bike pack or a renderer change. Keep licensed source models and any derived exports private unless you have permission to distribute them.
+
+### More tools
 
 - Open the workbench and use **Compare wheelbase** to check axle spacing against the Light Bee X and Ultra Bee HP. Both buttons are measuring references. They leave your model unchanged.
 - [Size a GLB copy](rig-lab/SIZING.md) or [compare wheel centers with an authorized donor export](rig-lab/README.md). These tools run offline with Node.js. They do not install game models.

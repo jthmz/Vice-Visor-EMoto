@@ -48,6 +48,19 @@ node .\pack-bike.cjs .\parts .\approved.json .\new-output .\review .\donor.glb .
 
 The output folder must be new. Each file is named either light-bee-x.vvbike or ultra-bee.vvbike. Its companion file appends .sha256 and contains the SHA-256 of the entire binary as 64 lowercase hexadecimal characters followed by one LF. This digest detects accidental corruption. It provides no proof of who created the file.
 
+## Check rear suspension motion
+
+Run these commands from `rig-lab` with Node 18 or newer. The first uses synthetic triangles. The second accepts one or both local packs, each beside its matching `.vvbike.sha256` file.
+
+```powershell
+node .\test-suspension.cjs
+node .\check-suspension.cjs .\light-bee-x.vvbike .\ultra-bee.vvbike
+```
+
+[The checker](check-suspension.cjs) supports the measured Light Bee X and Ultra Bee manual fits. It verifies the checksum, profile and all four mesh arrays before replaying 101 suspension positions on the frame. A reversal or collapse to 1% of the original triangle area or less fails the check. The output reports the smallest retained area as a ratio. A value of 0.80 means 80%.
+
+The check runs locally and writes nothing. A pass covers the CPU geometry calculation. Verify hand placement, footrests, tire contact and lighting in the game.
+
 ## VVBK0001 bytes
 
 The header is 256 bytes, with little-endian integer and float fields. Positions and pivots use metres, +Z forward, +Y up and −X to rider right. A column-major transform multiplies column vectors. All positions remain local to each part's pivot.
