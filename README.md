@@ -59,6 +59,8 @@ With the game and launcher closed, open `%LOCALAPPDATA%\larp\data\7952987A` in F
 
 ## For creators
 
+- Open the workbench and use **Compare wheelbase** to check axle spacing against the Light Bee X and Ultra Bee HP. Both buttons are measuring references. They leave your model unchanged.
+- [Size a GLB copy](rig-lab/SIZING.md) or [compare wheel centers with an authorized donor export](rig-lab/README.md). These tools run offline with Node.js. They do not install game models.
 - [Model sources, credits and conversion plan](MODELS.md)
 - [Garage guide for 0.3.1](https://github.com/jthmz/Vice-Visor/blob/vice-visor-v0.3.1/docs/garage.md)
 - Run `.\Test-Emoto.ps1` to exercise the installer on temporary profiles. Run `.\E-Moto.ps1 -Action Status` to count presets in the default profile without writing.

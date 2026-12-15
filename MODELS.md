@@ -4,8 +4,11 @@ The goal is a bike that looks right at a stop, turns its front wheel with the fo
 
 ## Download candidates
 
+**Visual reference.** [Sur Ron 2023 Motorcycle by colcrea3d](https://sketchfab.com/3d-models/sur-ron-2023-motorcycle-24f9303aab8843cd97de57b9e983ffb8) has 159,112 faces. [Sketchfab's public record](https://api.sketchfab.com/v3/models/24f9303aab8843cd97de57b9e983ffb8) lists no download or license. Use the viewer to check proportions. Ask the creator for the editable file and permission to adapt and distribute it before including it in a public mod.
+
 | Candidate | Source | What still needs inspection |
 | --- | --- | --- |
+| Light Bee X | [Ronny by CamGameYT on Sketchfab](https://sketchfab.com/3d-models/ronny-7f491b94e962487eb5e3e26f8d60d529) | Download enabled under Free Standard. Sign in to download. Inspect the wheel groups and simplify its 539,695 faces. Keep marketplace files out of the repository. |
 | Light Bee X 2025 | [dragracinggray3 on Meshy](https://www.meshy.ai/posts/surron-light-bee-x-2025-01a2392b-5065-76c1-b958-9fa4a4e3a41a) | Community AI model. Inspect both sides, chain, spoke separation, pivot placement, logos and scale. |
 | Ultra Bee | [dbdbdbcs43 on Meshy](https://www.meshy.ai/posts/surron-ultra-bee-01a26924-4fad-7700-9b2d-55916f6712a1) | Community AI model. Verify the larger silhouette, skid plate, battery housing and rear suspension. |
 | Light Bee X, alternate | [MakeIt3D community](https://makeit3d.app/m/xlwt7bGEeLYO) | Check the [attribution and noncommercial terms](https://makeit3d.app/terms-of-service) before adapting or distributing. |
@@ -13,6 +16,8 @@ The goal is a bike that looks right at a stop, turns its front wheel with the fo
 [Meshy's download guide](https://www.meshy.ai/free-3d-models) describes the account requirement and free download allowance. A model title alone does not establish the geometry or its suitability for a vehicle. Neither community model is bundled, and no marketplace purchase is required for the showroom.
 
 ## Included study
+
+Use [the axle fitting guide](rig-lab/README.md) for a donor comparison or [the sizing guide](rig-lab/SIZING.md) to prepare a separate GLB. Reference lengths come from the [Light Bee X](https://sur-ron.co.uk/light-bee-x/) and [Ultra Bee HP MY25](https://sur-ron.co.uk/ultra-bee-hp/) listings. The workbench can show the approximate scale for either reference. A mesh with merged wheels needs manual work first.
 
 The [CC0 Innerscene model](https://www.innerscene.com/tools/library/3d-parts/lightweight-electric-dirt-bike-19-in-wheels-643a42ca) has 49,000 triangles and labeled wheel assemblies. The original uses the same origin for the frame and wheels. The conversion script preserves their resting positions, creates independent pivots from the tire bounds, and groups the rear sprocket with the rear wheel. It adds a one-second axle animation. Wheel spacing is approximately 1.27 m. The chain, brake calipers, handlebars and fork remain fixed during this test.
 

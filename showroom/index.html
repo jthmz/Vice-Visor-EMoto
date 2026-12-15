@@ -51,6 +51,10 @@ aside{display:flex;flex-direction:column;gap:16px}
 .panel h2{color:var(--paper);margin:0 0 16px;font-size:13px}
 .panel p{font-size:14px}
 .panel>button{margin:0 4px 8px 0}
+.compare{display:grid;gap:7px;grid-template-columns:1fr 1fr;margin:13px 0}
+.compare button{padding:10px 4px;font-size:13px}
+.compare strong{display:block;font:700 12px/1.6 Consolas,monospace}
+#fitResult{color:var(--ice)}
 dl{margin:0}
 dl div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff14;padding:12px 0;gap:10px}
 dt{letter-spacing:1px;text-transform:none;font-family:inherit;font-size:13px}
@@ -112,6 +116,15 @@ a{color:inherit;text-underline-offset:3px}
 <button id="paint" aria-pressed="true">Materials</button><button id="wheels" aria-pressed="false">Wheel groups</button><button id="wire" aria-pressed="false">Wireframe</button>
 <p>Wheel groups use node names. Cyan marks the front, pink the rear. Check pivots, clearance and animation separately.</p>
 <p id="status" role="status">Use a current browser with WebGL 2 and import maps. Files stay on this device.</p></div>
+<div class="panel"><h2><span>03</span> Compare wheelbase</h2>
+<p>Measure against a published axle spacing. Your loaded mesh stays the same.</p>
+<div class="compare">
+<button id="lbx" aria-pressed="true">Light Bee X<strong>49.4 in</strong></button>
+<button id="ultra" aria-pressed="false">Ultra Bee HP<strong>54.3 in</strong></button>
+</div>
+<p id="fitResult" role="status"></p>
+<p>Verify the hubs before sizing. <a id="specs" href="https://sur-ron.co.uk/light-bee-x/" target="_blank" rel="noopener noreferrer">Reference specs ↗</a></p>
+</div>
 </aside>
 </main>
 <footer><span>Vice Visor &nbsp; / &nbsp; Joe Martin</span>
@@ -298,6 +311,19 @@ function dispose(root) {
 // Only the bundled design has these known panel locations. Dropped models
 // retain all of their materials and UVs.
 let restoreStudy=()=>{}
+let measuredSpacing=0
+function reference(which){
+  const lb=which==='lbx'
+  toggle('lbx',lb)
+  toggle('ultra',!lb)
+  $('specs').href='https://sur-ron.co.uk/'+(lb?'light-bee-x/':'ultra-bee-hp/')
+  const m=(lb?49.4:54.3)*.0254
+  const diff=Math.round((m-measuredSpacing)*1000)
+  put('fitResult', measuredSpacing>0 && Number.isFinite(measuredSpacing)
+    ? 'Target '+m.toFixed(3)+' m · '+(diff===0?'Within 1 mm':Math.abs(diff)+' mm '+(diff>0?'longer':'shorter'))+' · Scale to '+(m/measuredSpacing*100).toFixed(1)+'%'
+    : 'Identify both wheel groups to estimate a scale.')
+}
+for(const id of ['lbx','ultra']) $(id).onclick=()=>reference(id)
 function customKit(gltf,rows) {
   const pieces=new Map(rows.map(r=>[gltf.parser.associations.get(r.obj)?.meshes,r]))
   const panel=pieces.get(27)
@@ -417,6 +443,8 @@ function install(gltf,name,sample) {
   const span=delta && Math.hypot(delta.x,delta.z)
   heading=span>0 ? Math.atan2(-delta.z,delta.x) : size.x<size.z ? Math.PI/2 : 0
   put('spacing',span>0 ? '~'+span.toFixed(3)+' m' : 'Unidentified')
+  measuredSpacing=span
+  reference($('ultra').getAttribute('aria-pressed')==='true'?'ultra':'lbx')
   const factor=2/max
   const root=new T.Group()
   root.add(obj)

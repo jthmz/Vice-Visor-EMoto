@@ -153,6 +153,19 @@ function dispose(root) {
 // Only the bundled design has these known panel locations. Dropped models
 // retain all of their materials and UVs.
 let restoreStudy=()=>{}
+let measuredSpacing=0
+function reference(which){
+  const lb=which==='lbx'
+  toggle('lbx',lb)
+  toggle('ultra',!lb)
+  $('specs').href='https://sur-ron.co.uk/'+(lb?'light-bee-x/':'ultra-bee-hp/')
+  const m=(lb?49.4:54.3)*.0254
+  const diff=Math.round((m-measuredSpacing)*1000)
+  put('fitResult', measuredSpacing>0 && Number.isFinite(measuredSpacing)
+    ? 'Target '+m.toFixed(3)+' m · '+(diff===0?'Within 1 mm':Math.abs(diff)+' mm '+(diff>0?'longer':'shorter'))+' · Scale to '+(m/measuredSpacing*100).toFixed(1)+'%'
+    : 'Identify both wheel groups to estimate a scale.')
+}
+for(const id of ['lbx','ultra']) $(id).onclick=()=>reference(id)
 function customKit(gltf,rows) {
   const pieces=new Map(rows.map(r=>[gltf.parser.associations.get(r.obj)?.meshes,r]))
   const panel=pieces.get(27)
@@ -272,6 +285,8 @@ function install(gltf,name,sample) {
   const span=delta && Math.hypot(delta.x,delta.z)
   heading=span>0 ? Math.atan2(-delta.z,delta.x) : size.x<size.z ? Math.PI/2 : 0
   put('spacing',span>0 ? '~'+span.toFixed(3)+' m' : 'Unidentified')
+  measuredSpacing=span
+  reference($('ultra').getAttribute('aria-pressed')==='true'?'ultra':'lbx')
   const factor=2/max
   const root=new T.Group()
   root.add(obj)
