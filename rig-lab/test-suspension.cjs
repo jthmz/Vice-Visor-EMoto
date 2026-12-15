@@ -46,6 +46,29 @@ for(const ultra of [false,true]) {
   assert.equal(verify(decode(b,checksum(b))),101)
   assert.throws(()=>decode(b,checksum(b).subarray(0,64)),/checksum/)
   assert.throws(()=>decode(b,checksum(fixture(!ultra))),/checksum/)
+  // Distinguish disconnected trim pieces by the whole triangle. One
+  // represents the hugger, the other the skid plate under the motor.
+  const trim=fixture(ultra)
+  for(let i=0;i<3;i++) {
+    const pos=256+i*28
+    trim.writeFloatLE(i===1 ? .63 : .59,pos+4)
+    trim.writeFloatLE(i===2 ? -.29 : -.36,pos+8)
+    trim.set([29,31,35],pos+24)
+  }
+  const hugger=decode(trim,checksum(trim))
+  assert.equal(verify(hugger),101)
+  assert(hugger.points.every(p=>p.travel===2))
+  trim.writeFloatLE(.31,260)
+  trim.writeFloatLE(-.48,264)
+  assert.throws(()=>verify(decode(trim,checksum(trim))),/tire envelope/)
+  trim.writeFloatLE(-.12,264)
+  trim.writeFloatLE(.46,288)
+  trim.writeFloatLE(.22,292)
+  trim.writeFloatLE(.30,316)
+  trim.writeFloatLE(.19,320)
+  const guard=decode(trim,checksum(trim))
+  assert.equal(verify(guard),101)
+  assert(guard.points.every(p=>p.travel===3))
 }
 for(const n of [0,8,255,256+65535*28+144000*2+1]) {
   const b=Buffer.alloc(n)

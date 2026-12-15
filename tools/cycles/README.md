@@ -17,6 +17,8 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python to
 
 The command keeps imported materials by default. Add **`--finishes`** to the end to try the Vice Visor palette on a new scene. The preset uses [part names](bee_finish.py) to assign finishes such as satin alloy, molded tread, ribbed vinyl and anodized fork tubes. Unrecognized mesh names receive dark plastic. Rename the parts or edit the materials in Blender if a surface looks wrong.
 
+The [Unreal staging tool](../unreal/README.md#try-the-studio-finishes) accepts the same `--finishes` option for constant material properties. It uses the shared palette without starting Blender. Keep the Cycles scene as the reference for procedural surface detail.
+
 The script verifies the triangle counts and places the lowest vertex of each bike within 0.1 mm of the floor. Inspect both tires from the side to catch a misaligned axle. A clean studio pose cannot establish road contact in motion.
 
 Lighting and finish tools by Joe Martin’s Vice Visor project. [Model credits](../../MODELS.md). Keep your source, scene and exported assets outside the public checkout.

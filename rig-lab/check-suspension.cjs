@@ -132,7 +132,10 @@ function joints(points, indices, light) {
   const drive=light?-.122:-.166, rear=light?-.6275:-.690
   for(const [i,p] of points.entries()) {
     const {lo,hi,top}=groups.get(find(i))
-    if(top>.565) p.travel=0
+    const trim=p.rgb==='1d1f23'
+    if(trim && lo>-.550 && hi<-.230 && top<.660) p.travel=2
+    else if(trim && lo>-.160 && hi>.195 && top<.580) p.travel=3
+    else if(top>.565) p.travel=0
     else if(p.rgb==='c4ac93' && hi<-.08) p.travel=clamp(((lo+hi)*.5-drive)/(rear-drive),0,1)
     else if(hi<rear+.09) p.travel=1
     else p.travel=lo<-.272?-1:0
@@ -154,7 +157,7 @@ const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z
 function verify({name,points,indices}) {
   const light=name==='light-bee-x'
   joints(points,indices,light)
-  const ref=light?1.220:.854
+  const ref=light?1.220:.854, radius=light ? .3113 : .3273
   const slope=light ? .1025908:.0725577, intercept=light ? .8395207:.9216862
   const hub=light?-.4638449:-.5443214
   const pivot=light?-.160:-.200, rear=light?-.6275:-.690
@@ -166,23 +169,47 @@ function verify({name,points,indices}) {
     rest.push(n)
   }
   let count=0, flipped=0, collapsed=0, smallest=Infinity, maxError=0
+  let gap=Infinity, drift=0
+  const fittedScale=light ? 1 : .92
   for(let sample=0;sample<=100;sample++) {
     const dr=(light?-.28:-.20)+sample*(light ? .43:.35)/100
     const stretch=1+dr/hub
-    const change=clamp(ref/stretch-1,light?-.25:-.38,light?.81:.19)
+    const change=clamp(ref/stretch-1,light?-.25:-.38,light ? .81 : .19)
     const mapped=(d,w)=>stretch*(d+change*(d-hub*w))
     maxError=Math.max(maxError,Math.abs(mapped(hub,1)-hub-dr),Math.abs(mapped(-.467,0)+ref*.467))
     for(let i=0;i<points.length;i++) {
       const p=points[i],q=work[i]
+      if(p.travel===2) {
+        // The hugger stays at the wheel's unscaled radius. Check all fit
+        // scales against the original hub-relative vector in addition to
+        // testing the triangles at the default scale.
+        const inv=(1+change)/ref
+        for(const scale of [.80, .92, 1, 1.20]) {
+          const z=(p.z-rear)/scale
+          const y=inv*(p.y-radius)/scale+(1-inv)*slope*z
+          const hubRelativeY=scale*(stretch*y-(stretch-1)*slope*z)
+          drift=Math.max(drift,Math.abs(hubRelativeY-(p.y-radius)),Math.abs(z*scale-(p.z-rear)))
+          gap=Math.min(gap,Math.hypot(hubRelativeY,z*scale)-radius)
+          if(scale===fittedScale) {
+            q.x=p.x/scale
+            q.z=rear+z
+            q.y=radius+dr+hubRelativeY/scale
+          }
+        }
+        continue
+      }
       q.x=p.x
       if(light && Math.abs(p.y-.356)<.023 && Math.abs(p.z+.163)<.025 && Math.abs(p.x)>.084) {
         assert.equal(p.travel,0,'footpeg assigned to moving arm')
         q.x+=Math.sign(p.x)*.020*ramp(.084,.164,Math.abs(p.x))
       }
       q.z=p.z+(!light && p.rgb==='27252b' ? .012:0)
-      const w=p.travel<0?(q.z-pivot)/(rear-pivot):p.travel
+      const guard=p.travel===3
+      const mount=light ? .470 : .550
+      const y=guard ? mount+(p.y-mount)*(light ? .91 : .95) : p.y
+      const w=guard ? 0 : p.travel<0 ? (q.z-pivot)/(rear-pivot) : p.travel
       const hinge=slope*q.z+intercept
-      q.y=hinge+mapped(p.y-hinge,w)
+      q.y=hinge+mapped(y-hinge,w)
       assert(Number.isFinite(q.x+q.y+q.z))
     }
     for(let j=0;j<indices.length;j+=3) {
@@ -200,6 +227,11 @@ function verify({name,points,indices}) {
   assert.equal(flipped,0)
   assert.equal(collapsed,0)
   assert(maxError<1e-6,'axle or rider moved beyond tolerance')
+  if(gap!==Infinity) {
+    assert(drift<1e-6,'hugger changed position relative to the rear hub')
+    assert(gap>0,'hugger vertex enters the rear tire envelope')
+    console.log('Hugger minimum radial vertex clearance', (gap*1000).toFixed(2),'mm across four rider scales')
+  }
   return count
 }
 

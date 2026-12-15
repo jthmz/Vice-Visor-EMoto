@@ -39,6 +39,12 @@ def fixture(change=None):
             + body + struct.pack("<I4s",len(payload),b"BIN\0") + payload)
 
 
+def named_parts(doc):
+    for node, name in zip(doc["nodes"], ("Wheel_spoke_front", "Wheel_spoke_rear",
+                                         "Steering_forkUpper_pair", "Detail_body_led")):
+        node["name"] = name
+
+
 class Stage(unittest.TestCase):
     def test_scene_preserves_geometry(self):
         source = fixture()
@@ -72,6 +78,41 @@ class Stage(unittest.TestCase):
         self.assertEqual(stats["source_base_colors"], 2)
         self.assertEqual(sections(source)[0]["materials"][1]["pbrMetallicRoughness"],
                          sections(packed)[0]["materials"][1]["pbrMetallicRoughness"])
+
+    def test_studio_finishes_classify_before_merge(self):
+        source = fixture(named_parts)
+        original, payload = sections(source)
+        for code, fork in (("LBX", "gold"), ("Ultra", "black_fork")):
+            packed, report = stage.inspection_mesh(source, code, finishes=True)
+            doc, binary = sections(packed)
+            self.assertEqual(binary, payload)
+            self.assertEqual(doc["accessors"], original["accessors"])
+            self.assertEqual(report["source_sha256"], stage.sha(source))
+            self.assertEqual(report["source_base_colors"], 3)
+            self.assertEqual([p["material"] for p in doc["meshes"][0]["primitives"]], [0,0,1,2])
+            self.assertEqual([m["extras"]["studioRole"] for m in doc["materials"]], ["wire", fork, "led"])
+            wire, _, led = doc["materials"]
+            pbr = wire["pbrMetallicRoughness"]
+            self.assertAlmostEqual(pbr["baseColorFactor"][0], ((203/255+.055)/1.055)**2.4)
+            self.assertEqual((pbr["metallicFactor"], pbr["roughnessFactor"]), (.96,.235))
+            self.assertEqual(doc["extensionsUsed"], ["KHR_materials_clearcoat"])
+            self.assertEqual(led["extensions"]["KHR_materials_clearcoat"]["clearcoatRoughnessFactor"], .135)
+            self.assertEqual(max(led["emissiveFactor"]), 1.)
+        default, _ = stage.inspection_mesh(source, "LBX")
+        self.assertEqual(default, stage.inspection_mesh(source, "LBX", finishes=False)[0])
+        self.assertEqual(len(sections(default)[0]["materials"]), 1)
+        with self.assertRaisesRegex(ValueError, "named mesh"):
+            stage.inspection_mesh(fixture(), "Ultra", finishes=True)
+
+    def test_studio_respects_sidedness_and_unrecognized_names(self):
+        def change(doc):
+            for node in doc["nodes"]:
+                node["name"] = "unrecognized"
+            doc["materials"].append({"doubleSided": True})
+            doc["meshes"][1]["primitives"][0]["material"] = 1
+        doc, _ = sections(stage.inspection_mesh(fixture(change), "LBX", finishes=True)[0])
+        self.assertEqual([m["doubleSided"] for m in doc["materials"]], [False,True])
+        self.assertEqual([m["extras"]["studioRole"] for m in doc["materials"]], ["black","black"])
 
     def test_editor_material_slots(self):
         def slot(path, parent=None):
@@ -130,6 +171,16 @@ class Stage(unittest.TestCase):
                 self.assertFalse(list((out/"Content").rglob("*.glb")))
                 with self.assertRaises(ValueError):
                     stage.stage(base,out)
+                for code, *_ in stage.BIKES:
+                    (base/f"{code}-studio-fit.glb").write_bytes(fixture(named_parts))
+                look = base / "Studio finishes"
+                with patch.dict("sys.modules", {"bpy": None}):
+                    stage.main(["--models",str(base),"--out",str(look),"--finishes"])
+                report = json.loads((look/"Private/models.json").read_text())
+                for slug, meta in report.items():
+                    self.assertEqual(meta["finish_palette"], "studio")
+                    self.assertEqual(meta["source_base_colors"], 3)
+                    self.assertEqual(stage.sha((look/"Private"/(slug+".glb")).read_bytes()),meta["sha256"])
 
 
 if __name__ == "__main__":

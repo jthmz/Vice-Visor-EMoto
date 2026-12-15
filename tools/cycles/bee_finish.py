@@ -5,7 +5,6 @@ Shared finishes remain editable by name in the material browser. Textures
 use object space in metres and need no images, UVs or scene dependencies.
 """
 import math
-import bpy
 
 
 def _rgba(code):
@@ -84,6 +83,40 @@ def _role(name, ultra):
     return "black"
 
 
+_LAMP_STRENGTH = {"led": 2.5, "red": .58, "amber": .12}
+
+
+def _coat_roughness(treatment):
+    return .135 if treatment == "lamp" else .19
+
+
+def gltf_material(name, bike_id, double_sided=False):
+    """Share the constant studio swatches with glTF tools outside Blender."""
+    if bike_id not in ("LBX", "Ultra"):
+        raise ValueError("Expected LBX or Ultra for the studio palette")
+    role = _role(name, bike_id == "Ultra")
+    if role not in _PALETTE:
+        role = "black"
+    title, code, metal, roughness, coat, treatment = _PALETTE[role]
+    color = list(_rgba(code))
+    material = {
+        "name": f"{bike_id} {title}" + (" TwoSided" if double_sided else ""),
+        "pbrMetallicRoughness": {"baseColorFactor": color, "metallicFactor": metal,
+                                "roughnessFactor": roughness},
+        "doubleSided": double_sided,
+        "extras": {"studioRole": role, "studioTreatment": treatment},
+    }
+    if coat:
+        material["extensions"] = {"KHR_materials_clearcoat": {
+            "clearcoatFactor": coat, "clearcoatRoughnessFactor": _coat_roughness(treatment)}}
+    if treatment == "lamp":
+        strength = _LAMP_STRENGTH[role]
+        # Keep the hue in core glTF's [0, 1] range without another extension.
+        material["emissiveFactor"] = [v * min(1., strength) for v in color[:3]]
+        material["extras"]["studioEmissionStrength"] = strength
+    return material
+
+
 def _surface(role, material):
     title, code, metal, roughness, coat, treatment = _PALETTE[role]
     material.use_nodes = True
@@ -112,7 +145,7 @@ def _surface(role, material):
     inputs = bsdf.inputs
     for name, value in (("Base Color", _rgba(code)), ("Metallic", metal),
                         ("Roughness", roughness), ("Coat Weight", coat),
-                        ("Coat Roughness", .135 if treatment == "lamp" else .19),
+                        ("Coat Roughness", _coat_roughness(treatment)),
                         ("IOR", 1.47)):
         inputs[name].default_value = value
     out = node("OutputMaterial", 780, 350, "Cycles surface")
@@ -121,7 +154,7 @@ def _surface(role, material):
         inputs["Specular IOR Level"].default_value = .31
     if treatment == "lamp":
         inputs["Emission Color"].default_value = _rgba(code)
-        inputs["Emission Strength"].default_value = {"led": 2.5, "red": .58, "amber": .12}[role]
+        inputs["Emission Strength"].default_value = _LAMP_STRENGTH[role]
     if not treatment or treatment == "lamp":
         return
 
@@ -204,6 +237,8 @@ def _surface(role, material):
 
 def finish(bpy_obj, bike_id):
     """Bind a reusable surface without changing mesh coordinates or normals."""
+    import bpy
+
     if bike_id not in ("LBX", "Ultra") or bpy_obj.type != "MESH":
         raise ValueError("Expected an LBX or Ultra mesh")
     role = _role(bpy_obj.name, bike_id == "Ultra")

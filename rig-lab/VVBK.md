@@ -59,6 +59,8 @@ node .\check-suspension.cjs .\light-bee-x.vvbike .\ultra-bee.vvbike
 
 [The checker](check-suspension.cjs) supports the measured Light Bee X and Ultra Bee manual fits. It verifies the checksum, profile and all four mesh arrays before replaying 101 suspension positions on the frame. A reversal or collapse to 1% of the original triangle area or less fails the check. The output reports the smallest retained area as a ratio. A value of 0.80 means 80%.
 
+For a recognized rear mudguard, the checker also measures the closest vertex to the tire at 80%, 92%, 100% and 120% rider scale. The guard should follow the axle and clear the full-size tire throughout. This test checks vertices. A long edge can come closer to the tread than either end. Watch the bracket ends at full suspension travel and check the fit again after changing the model.
+
 The check runs locally and writes nothing. A pass covers the CPU geometry calculation. Verify hand placement, footrests, tire contact and lighting in the game.
 
 ## VVBK0001 bytes

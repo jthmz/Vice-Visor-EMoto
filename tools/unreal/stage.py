@@ -9,6 +9,7 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent / "cycles"))
 sys.path.insert(0, str(ROOT / "Content" / "Python"))
 from bike_geometry import BIKES, fit_stage
 
@@ -27,7 +28,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def inspection_mesh(blob, label):
+def inspection_mesh(blob, label, *, finishes=False):
     """Repackage already-baked primitives into one mesh. Never bake or weld geometry."""
     require(28 <= len(blob) <= 32 * 1024**2, "Unexpected source size")
     magic, version, size, n, kind = struct.unpack_from("<4sIII4s", blob)
@@ -61,6 +62,11 @@ def inspection_mesh(blob, label):
                 "Expected tightly packed arrays from the fitted GLBs")
         return list(struct.iter_unpack(fmt, payload[start:start+length]))
 
+    if finishes:
+        from bee_finish import gltf_material
+        bike = next((code for code, slug, _, _ in BIKES if label in (code, slug)), None)
+        require(bike, "Select a known bike for the studio palette")
+        slots, palette = {}, []
     lo = [math.inf] * 3
     hi = [-math.inf] * 3
     primitives, count, triangles = [], 0, 0
@@ -85,9 +91,24 @@ def inspection_mesh(blob, label):
         primitives.append(p)
         # A merged material slot is fine. A multicolored bike collapsing
         # into one default assignment should fail the editor-side check.
-        pbr = doc["materials"][p["material"]].get("pbrMetallicRoughness", {})
+        original = doc["materials"][p["material"]]
+        pbr = original.get("pbrMetallicRoughness", {})
         rgba = pbr.get("baseColorFactor", [1, 1, 1, 1])
         require(len(rgba) == 4 and all(0 <= v <= 1 for v in rgba), "Invalid base color")
+        if finishes:
+            # Classify before merging nodes. Shared source paints may span
+            # several different parts, or be two-sided on only some panels.
+            name = node.get("name")
+            sided = original.get("doubleSided", False)
+            require(isinstance(name, str) and name.strip(), "Studio finishes require named mesh nodes")
+            require(isinstance(sided, bool), "Expected boolean doubleSided material flag")
+            mat = gltf_material(name, bike, sided)
+            key = (mat["extras"]["studioRole"], sided)
+            if key not in slots:
+                slots[key] = len(palette)
+                palette.append(mat)
+            p["material"] = slots[key]
+            rgba = mat["pbrMetallicRoughness"]["baseColorFactor"]
         pigments.add(tuple(round(v * 255) for v in rgba[:3]))
         count += len(positions)
         triangles += len(indices)//3
@@ -99,6 +120,12 @@ def inspection_mesh(blob, label):
     doc["scenes"] = [{"nodes": [0]}]
     doc["nodes"] = [{"name": label, "mesh": 0}]
     doc["meshes"] = [{"name": label, "primitives": primitives}]
+    if finishes:
+        doc["materials"] = palette
+        if any("extensions" in mat for mat in palette):
+            doc["extensionsUsed"] = ["KHR_materials_clearcoat"]
+        else:
+            doc.pop("extensionsUsed", None)
     for i, mat in enumerate(doc["materials"]):
         mat["name"] = f"{label}_M{i:03d}"
     text = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode()
@@ -110,7 +137,7 @@ def inspection_mesh(blob, label):
                         size_cm=dimensions, source_sha256=sha(blob), sha256=sha(packed))
 
 
-def stage(models, destination):
+def stage(models, destination, *, finishes=False):
     destination = destination.resolve()
     tree = ROOT.parents[1] if ROOT.parent.name == "tools" else ROOT
     if destination.exists() or destination.is_relative_to(tree):
@@ -119,7 +146,10 @@ def stage(models, destination):
     for code, label, _, _ in BIKES:
         source = models / f"{code}-studio-fit.glb"
         require(0 < source.stat().st_size <= 32*1024**2, "Unexpected source size")
-        prepared[label] = inspection_mesh(source.read_bytes(), label)
+        packed, metadata = inspection_mesh(source.read_bytes(), label, finishes=finishes)
+        if finishes:
+            metadata["finish_palette"] = "studio"
+        prepared[label] = packed, metadata
     private = destination / "Private"
     destination.mkdir(parents=True, exist_ok=False)
     private.mkdir()
@@ -137,9 +167,15 @@ def stage(models, destination):
     return report
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models", type=Path, required=True, help="Private Blender fitted GLB directory")
     parser.add_argument("--out", type=Path, required=True, help="A new project directory")
-    args = parser.parse_args()
-    stage(args.models, args.out)
+    parser.add_argument("--finishes", action="store_true",
+                        help="Assign Vice Visor studio materials from mesh names using plain Python")
+    args = parser.parse_args(argv)
+    stage(args.models, args.out, finishes=args.finishes)
+
+
+if __name__ == "__main__":
+    main()
