@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// CPU replay of Vice Visor's measured manual-fit frame deformation.
+// Offline suspension baseline for the measured manual rigs. This uses
+// the earlier Light peg adjustment and excludes the runner's newer
+// platforms, carriers, seat and tail fitting, and handlebar corrections.
 // No model, location, checksum or donor export is embedded in this tool.
 'use strict'
 const fs = require('node:fs')
@@ -246,7 +248,7 @@ function main(files) {
     seen.add(pack.name)
     total+=verify(pack)
   }
-  console.log('PASS',total,'frame triangle poses. Verify the rider and tire contact in the game.')
+  console.log('PASS',total,'baseline frame triangle poses. Check the current rider fit and tire contact in the game.')
 }
 
 if(require.main===module) {

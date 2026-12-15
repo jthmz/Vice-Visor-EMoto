@@ -1,18 +1,22 @@
 // Validate the exact offline import graph and model without a browser / GPU.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const path = require('node:path')
 const vm = require('node:vm')
 const crypto = require('node:crypto')
 const { Blob } = require('node:buffer')
 
 async function main() {
-  const html = fs.readFileSync('index.html','utf8')
+  if (typeof vm.SourceTextModule !== 'function') {
+    throw new Error('Run node --experimental-vm-modules showroom/test.cjs from the project root.')
+  }
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'),'utf8')
   assert.ok(!html.includes('@@'))
   assert.ok(html.includes('Copyright © 2010-2025 three.js authors'))
   const raw = html.match(/id="sample">([^<]+)/)[1]
   const bytes = Buffer.from(raw,'base64')
-  assert.ok(bytes.equals(fs.readFileSync('Axle-study.glb')))
-  assert.equal(crypto.createHash('sha256').update(fs.readFileSync('sample.glb')).digest('hex'),
+  assert.ok(bytes.equals(fs.readFileSync(path.join(__dirname, 'Axle-study.glb'))))
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, 'sample.glb'))).digest('hex'),
     'aa161f7992326d23f8bde514007cd56a30aaf0a0dc0aa0285fe692e95a8abf32')
   const buffer = bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)
   const imports = JSON.parse(html.match(/type="importmap">([^<]+)/)[1]).imports

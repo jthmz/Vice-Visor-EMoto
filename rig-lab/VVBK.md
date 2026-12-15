@@ -4,7 +4,7 @@
 
 ## Pick the right mode
 
-The experimental Vice Visor runner reads packs beside its executable under `e-moto` when `VICE_VISOR_BIKE_LAB=1` is set for that process. Use a separate offline install. The matching runner and plugin source still need Windows and in-game verification. The regular preset installer leaves this setting alone.
+Set `VICE_VISOR_BIKE_LAB=1` only for the experimental Vice Visor process. At startup, the runner reads packs from the `e-moto` folder beside the executable. Use a matching runner and plugin in a separate offline installation with separate saves. We’ve ridden both measured manual rigs on Windows. Each new pack still needs its own tests. [Set up and use the in-game fitting bay](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#fit-a-bike). The regular Garage installer leaves the lab switch alone.
 
 | Mode | Value | What a compatible renderer may do |
 | --- | --- | --- |
@@ -50,6 +50,8 @@ The output folder must be new. Each file is named either light-bee-x.vvbike or u
 
 ## Check rear suspension motion
 
+**Baseline only.** The offline check samples the swingarm and wheel-mounted rear guard on the packed frame. It uses the earlier Light Bee footrest adjustment. On the measured rigs, the Vice Visor source build also fits the footrests and supports, reshapes the Light Bee seat and tail, and adjusts the controls in memory. This script does not replay those updates or draw the tire shadows.
+
 Run these commands from `rig-lab` with Node 18 or newer. The first uses synthetic triangles. The second accepts one or both local packs, each beside its matching `.vvbike.sha256` file.
 
 ```powershell
@@ -61,7 +63,7 @@ node .\check-suspension.cjs .\light-bee-x.vvbike .\ultra-bee.vvbike
 
 For a recognized rear mudguard, the checker also measures the closest vertex to the tire at 80%, 92%, 100% and 120% rider scale. The guard should follow the axle and clear the full-size tire throughout. This test checks vertices. A long edge can come closer to the tread than either end. Watch the bracket ends at full suspension travel and check the fit again after changing the model.
 
-The check runs locally and writes nothing. A pass covers the CPU geometry calculation. Verify hand placement, footrests, tire contact and lighting in the game.
+The check runs locally and writes nothing. A pass covers this suspension calculation only. Follow [the runner tests](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#offline-verification-for-developers) for the current fit. In the separate lab, compare both grips, feet and seat while moving, then [inspect contact shadows](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#check-the-finish-and-tire-contact) from both sides on level pavement.
 
 ## VVBK0001 bytes
 

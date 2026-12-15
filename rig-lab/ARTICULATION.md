@@ -102,4 +102,6 @@ Use a fresh slot for each bike on each frame. Keep the resulting draw choice for
 
 ## What still needs a game host
 
+The standalone library above needs a host to supply live poses and draw calls. The [Vice Visor bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md) uses its own renderer and [VVBK packs](VVBK.md). We’ve ridden both measured rigs on Windows. The original motorcycles supply physics, collision and rider animation. The lab runs without VIper.
+
 The [VIper 0.3.10 vehicle rule](https://github.com/viper-community/viper/blob/v0.3.10/crates/viper/src/replace.rs) handles a rigid asset. Its mesh pool chooses one alternative. A renderer supporting [multiple scene instances](https://github.com/viper-community/viper/blob/v0.3.10/crates/viper/src/scene3d.rs) is a possible integration route. Availability in VODKA needs separate verification. No adapter is active here. Suspension travel, contact with the road, rider animation, collisions, level-of-detail changes and save/reload behaviour still require a real donor and isolated live testing.

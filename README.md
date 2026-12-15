@@ -2,7 +2,7 @@
 
 **[Download E-Moto ZIP](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip)** · [Get Vice Visor](https://github.com/jthmz/Vice-Visor) · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md)
 
-Build a custom electric dirt bike in the offline showroom, or bring three matching color schemes to the **Vice Visor Garage** in VODKA. Created by **Joe Martin**.
+Add three custom dirt bikes to your **Vice Visor Garage** in VODKA. Try colors and race numbers on a generic electric dirt bike in the offline showroom. Created by **Joe Martin**.
 
 ![Blue and yellow Firefly concept, race number 86, on a generic electric dirt bike in the offline showroom](workbench.png)
 
@@ -13,18 +13,19 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | I want to… | Start here |
 | --- | --- |
 | Try colors and race numbers in 3D | Double-click **showroom → index.html** in the extracted folder. Use a current Chrome or Edge browser with WebGL 2. No game or installer required. |
-| Ride the bikes in offline story mode | Set up [Vice Visor 0.3.1](https://github.com/jthmz/Vice-Visor/releases/tag/vice-visor-v0.3.1) with its matching runner, story plugin and ViceHook 0.9.0 on Windows x64. Bring your own game files for story build 1.0.2.1. [Follow the ride guide below](#ride-in-game). |
+| Ride the Garage presets in offline story mode | Get the [latest signed Vice Visor release](https://github.com/jthmz/Vice-Visor/releases/latest) for Windows x64. Follow [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) for the matching runner, story plugin and separate ViceHook 0.9.0 runtime. Bring your own game files for story build 1.0.2.1. [Install the presets below](#ride-in-game). |
+| Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
 
 **What changes in the game?** The pack adds three saved Garage designs using the game's existing Sanchez, Manchez and Enduro. The bikes keep their original engine sounds, gearing and tires. Paint can vary with lighting and the model's available surfaces. Your stock spawns stay the same.
 
-**Looking for the Surrons?** We've ridden the **Light Bee X** and **Ultra Bee** in a separate Windows lab with private models. [See how the in-game fitting bay works](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). The ZIP includes the Garage presets, a generic electric bike for the showroom and tools for creators who have their own models. It includes neither branded mesh. Showroom paint edits and race numbers stay in the viewer.
+**Looking for the Surrons?** We've ridden the **Light Bee X** and **Ultra Bee** in a separate Windows lab with private models. The ZIP contains the three Garage presets, a generic showroom bike and tools for creators. It contains no Surron models. The showroom's custom paint edits and race numbers stay in the viewer.
 
 ## Ride in game
 
 1. Start **Play Vice Visor** once with the default regular profile. Check that **F10 → G** opens Garage. Close the game and launcher normally. The installer leaves Studio and custom profile locations alone.
 2. Open **Install.cmd** and read the result. It backs up an existing Garage, preserves its theme and appends only missing presets. You need up to three free slots out of 32. If Windows blocks the script, use the [manual steps](#manual-install).
-3. Start regular Play. Stand on foot in a flat, open lot with room in front of your character. Press **F10**, then **G**. From the first Garage row press **Up** to wrap to the last numbered bike. Look for **Sanchez**, **Manchez** and **Enduro**.
-4. Select a bike with **Enter / A**. On **Spawn this build**, press **Enter / A** to review placement and once more to confirm. **Esc / B** backs out. Close F10 and walk over to the bike.
+3. Start **Play Vice Visor** and stand in a flat, open lot. Press **F10**, then **G**. On **0.4.0 or later**, you can also hold **Menu / Options** for 0.6 seconds, release, then press **LT / L2**. Look for the numbered **Sanchez**, **Manchez** and **Enduro** rows in Garage.
+4. Choose a numbered bike with **Enter / A / Cross**. Select **Spawn this build** to review placement. Confirm again to spawn. **Esc / B / Circle** backs out. Close the menu and walk over to your bike.
 5. Press **F9** while riding to check your speed. To start in the seat next time, choose **F10 → Spawn → After spawning a vehicle → Enter vehicle** before picking your bike.
 
 | Showroom finish | Garage row | Paint | Power on spawn |
@@ -35,7 +36,7 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 
 Power settings request more engine power. Grip, gearing and the surface still limit road speed. Edit a numbered Garage row and choose **Save changes** to keep your own tune or colors.
 
-**Controller tip** · Stable 0.3.1 needs the keyboard **F10** key to open. Use the D-pad to move and the shoulder buttons to change tabs. On newer previews with controller shortcuts, hold **Menu / Options** for 0.6 seconds and press **LT / L2** for Garage.
+**Want street tires?** Starting with **0.4.0**, open **Garage → Movie bikes** for the three supermotos. Those are separate builds with Sport 2× and an experimental street tire request. The game can keep the stock tread. [Compare builds in the Garage guide](https://github.com/jthmz/Vice-Visor/blob/main/docs/garage.md#movie-cars-and-night-rides).
 
 ## Try the showroom
 
@@ -47,7 +48,9 @@ Drop a self-contained GLB to review your own geometry locally. The page works of
 
 Close both the game and launcher, then open **Remove.cmd**. The receipt tracks exact lines the installer added. Earlier rows and edited builds stay in the Garage. If the installer flags duplicate rows, remove extra copies yourself in **Garage → numbered bike → Remove from Garage**. Confirm once more. Keeping or removing a saved build leaves the current game world alone.
 
-**Already using the early local preview?** Earlier Firefly and Afterglow presets used Smooth and NOS Burst with experimental parts. They require a matching preview runner and plugin. Stable 0.3.1 can reject the entire Garage if even one unsupported row remains. Install recognizes the original preview variants and skips them. To switch, run **Remove.cmd** before **Install.cmd**. Check edited or manually added preview builds and remove unsupported options with the preview before returning to stable. Stable supports the Coast, Sunset, Lagoon and Midnight themes.
+**Already have the earlier Firefly or Afterglow?** Vice Visor supports those Smooth and NOS Burst tunes from **0.4.0** onward. You can keep them. The installer recognizes the original variants and skips duplicates. It also preserves your Garage theme, including Carbon, Ocean Drive and Contrast.
+
+**Still on 0.3.1?** Use **F10** on the keyboard to open the menu. This version reads the three presets in the ZIP, but one unsupported tune, part or theme can prevent the entire Garage from loading. [Update Vice Visor](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) before opening a newer Garage. If you need to go back to 0.3.1, back up your Garage first. In a compatible version, switch to Coast, Sunset, Lagoon or Midnight and remove unsupported builds. To replace the original installer-owned variants with the three 0.3.1-compatible presets, run **Remove.cmd** and then **Install.cmd** with the game and launcher closed.
 
 ## Manual install
 
@@ -76,10 +79,11 @@ Vice Visor draws the in-game model using its own renderer. A change in a studio 
 - [Size a GLB copy](rig-lab/SIZING.md) or [compare wheel centers with an authorized donor export](rig-lab/README.md). These tools run offline with Node.js. They do not install game models.
 - [Prepare a four-part bike](rig-lab/ARTICULATION.md) from a compatible flat export. The frame, steering and two wheels have separate pivots.
 - [Pack your own geometry](rig-lab/VVBK.md) for the experimental [Vice Visor fitting bay](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). We've ridden the Light Bee X on a Sanchez and the Ultra Bee on a Manchez in a separate Windows lab. Fit depends on your geometry. The preset installer includes no model files.
-- **Bike CVT** is an optional ride setting in the matching Vice Visor source build. Get on a motorcycle and open **F10 → Vehicle → Bike CVT**. It clears when you get off. The Garage pack stays compatible with the earlier power settings.
+- [Bike CVT](https://github.com/jthmz/Vice-Visor/blob/main/docs/garage.md#bike-cvt) is an optional ride assist in matching source builds after 0.4.0. Mount the bike and open **F10 → Vehicle → Bike CVT**. The assist ends when you get off. A saved Garage build retains its underlying power tune.
 - [Model sources, credits and conversion plan](MODELS.md)
-- [Garage guide for 0.3.1](https://github.com/jthmz/Vice-Visor/blob/vice-visor-v0.3.1/docs/garage.md)
+- [Garage, controller shortcuts and saved builds](https://github.com/jthmz/Vice-Visor/blob/main/docs/garage.md) · [Review a recorded lab ride](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#review-a-recorded-ride)
 - Run `.\Test-Emoto.ps1` to exercise the installer on temporary profiles. Run `.\E-Moto.ps1 -Action Status` to count presets in the default profile without writing.
+- From the project root, run `node --experimental-vm-modules showroom/test.cjs` to verify the sample model and offline imports. This check needs no game or GPU.
 
 E-Moto has no updater of its own. It includes no game archives, runtime DLLs or story saves. The installer leaves graphics, story money and game files alone.
 

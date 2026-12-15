@@ -48,7 +48,7 @@ function Update-EmotoGarage {
     })
     $advanced = @($alternates.Values | Where-Object { $rows -contains $_ })
     if ($advanced.Count -and $Action -ne 'Remove') {
-        Write-Warning 'Existing preview bikes need a matching preview. To switch to stable, remove the preview pack first. See README.md.'
+        Write-Warning 'Vice Visor 0.4.0 and later can keep the earlier Smooth and NOS Burst bikes. If returning to 0.3.1, back up the Garage and remove unsupported builds first. See README.md.'
     }
     if ($Action -eq 'Status') {
         return "$($present.Count)/3 E-Moto presets found. $($rows.Count)/32 Garage spaces used."
