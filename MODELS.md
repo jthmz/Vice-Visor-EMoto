@@ -1,0 +1,30 @@
+# Electric dirt bike model lab
+
+The goal is a bike that looks right at a stop, turns its front wheel with the fork, aligns the rider's hands and feet, and rolls on the actual tire contact patches.
+
+## Download candidates
+
+| Candidate | Source | What still needs inspection |
+| --- | --- | --- |
+| Light Bee X 2025 | [dragracinggray3 on Meshy](https://www.meshy.ai/posts/surron-light-bee-x-2025-01a2392b-5065-76c1-b958-9fa4a4e3a41a) | Community AI model. Inspect both sides, chain, spoke separation, pivot placement, logos and scale. |
+| Ultra Bee | [dbdbdbcs43 on Meshy](https://www.meshy.ai/posts/surron-ultra-bee-01a26924-4fad-7700-9b2d-55916f6712a1) | Community AI model. Verify the larger silhouette, skid plate, battery housing and rear suspension. |
+| Light Bee X, alternate | [MakeIt3D community](https://makeit3d.app/m/xlwt7bGEeLYO) | Check the [attribution and noncommercial terms](https://makeit3d.app/terms-of-service) before adapting or distributing. |
+
+[Meshy's download guide](https://www.meshy.ai/free-3d-models) describes the account requirement and free download allowance. A model title alone does not establish the geometry or its suitability for a vehicle. Neither community model is bundled, and no marketplace purchase is required for the showroom.
+
+## Included study
+
+The [CC0 Innerscene model](https://www.innerscene.com/tools/library/3d-parts/lightweight-electric-dirt-bike-19-in-wheels-643a42ca) has 49,000 triangles and labeled wheel assemblies. The original uses the same origin for the frame and wheels. The conversion script preserves their resting positions, creates independent pivots from the tire bounds, and groups the rear sprocket with the rear wheel. It adds a one-second axle animation. Wheel spacing is approximately 1.27 m. The chain, brake calipers, handlebars and fork remain fixed during this test.
+
+[Axle-study.glb](showroom/Axle-study.glb) contains the pivoted geometry and animation. The paint and plate editor runs in the viewer. This asset has no vehicle handling, rider rig or engine integration.
+
+## How we get from a model to a ride
+
+1. **Inspect the shape.** Check the wheelbase, steering axis, saddle, pegs, grips, tire clearances and chain. Separate merged parts before putting a fork through its full travel.
+2. **Build on a known bike.** Compare a donor's wheel and rider attachment points. Prepare the frame, independent wheels, forks, collision shapes and distance meshes. The donor engine and sounds would still need separate work.
+3. **Verify the file path.** [ViceRPF](https://github.com/0x000NULL/vicerpf) lists model conversion as export only. [OpenRage's geometry tools](https://github.com/ragetools/openrage/blob/main/docs/features/GTA_VI_Builds.md) can replace a compatible existing primitive with limits on bone palettes and vertex data. That is only one step toward a working vehicle. A GLB cannot be placed in the mods folder and spawned by name.
+4. **Prove it in a separate test installation.** Compare parked stance, steering and rider contacts, wheel rotation under load, low and high detail, and save/reload. Verify clean removal restores the donor. No engine files have been replaced by this add-on.
+
+## Ideas for riders
+
+**Wheelie school** would show balance angle, time on one wheel and a clean landing. **Trail vs street** would keep a rider's number and colorway while swapping the tire setup. **Crew cards** could share paint, riding tune and a local photo without sharing game files. These are design ideas.

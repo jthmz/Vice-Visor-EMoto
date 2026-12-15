@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Vice Visor • E-Moto Workbench</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f4f2ff;--muted:#a7a6bc;--ice:#62ffdc;--pink:#ff629c;--edge:#39334e;--dim:#171429;font:15px 'Segoe UI',system-ui,sans-serif;background:#0b0a13;color:var(--paper)}
+body{margin:0 auto;padding:0 4vw;max-width:1870px;background:radial-gradient(ellipse at 15% 0,#221839,transparent 55%)}
+button{font:inherit;font-size:14px;font-weight:600;color:inherit;background:#201c34;border:1px solid var(--edge);cursor:pointer;border-radius:9px;padding:.65rem .94rem;transition:background .12s}
+button:hover{background:#3a3155}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+button[aria-pressed=true],#open{border-color:var(--ice);color:#0b1423;background:var(--ice)}
+#open:hover{background:#c0ffec}
+header,.brand,nav,footer,.metrics,.controls,.panel h2,.bar{display:flex;align-items:center;gap:12px}
+header,footer,.bar{justify-content:space-between;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--edge)}
+.brand{font:italic 950 23px/1 'Arial Black',sans-serif;letter-spacing:-1.1px}
+.brand b{color:var(--pink)}
+.kicker,.metrics small,h2,.offline,.stage small,dt,.bar span{font:600 11px/1.4 Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.offline{color:var(--ice);margin-right:9px}
+.offline::before{display:inline-block;content:'';width:6px;height:6px;border-radius:100%;background:var(--ice);box-shadow:0 0 10px var(--ice);vertical-align:2px;margin-right:8px}
+.intro{padding:clamp(18px,3.6vh,50px) 0 24px}
+h1{font:italic 950 clamp(30px,4vw,64px)/1.1 'Arial Black','Segoe UI',sans-serif;letter-spacing:-.05em;margin:6px 0;text-transform:uppercase}
+h1 i{color:var(--pink)}
+.kicker,.panel h2 span{color:var(--pink)}
+p{margin:0;color:var(--muted);line-height:1.55}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,22vw);gap:20px}
+section,.panel{background:#121020;border:1px solid var(--edge);border-radius:20px;overflow:hidden}
+.stage{position:relative;height:clamp(360px,54vh,830px);overflow:hidden;isolation:isolate;background:linear-gradient(174deg,#13102f 10%,#332157 44%,#824079 64%,#35204f 64%,#17132a 93%)}
+.sun{position:absolute;left:50%;top:42%;width:min(42%,35vh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:100%;background:linear-gradient(#ffdf91,#ff7a82 54%,#ff478a);box-shadow:0 0 100px #f848a257;mask-image:linear-gradient(#000 35%,transparent 35%),repeating-linear-gradient(#000 0 6%,transparent 6% 7%);z-index:-3}
+.grid{position:absolute;left:-50%;right:-50%;bottom:-2%;height:38%;z-index:-2;background:linear-gradient(#aa71fc66 1px,transparent 1px),linear-gradient(90deg,#aa71fc66 1px,transparent 1px);background-size:8% 12%;transform-origin:50% 0;transform:perspective(200px) rotateX(50deg);mask-image:linear-gradient(#000,transparent 98%)}
+.stage small{position:absolute;top:18px;left:22px;right:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#f2efff;letter-spacing:1px}
+canvas{width:100%;height:100%;cursor:grab;touch-action:none;display:block}
+canvas:active{cursor:grabbing}
+.controls{padding:14px 17px;flex-wrap:wrap;gap:6px}
+.kits{border-top:1px solid var(--edge);background:#19172a}
+.kits[hidden]{display:none}
+.kits label{margin-left:auto;font-size:13px;font-weight:600;letter-spacing:.5px}
+.kits input{width:60px;color:#fff;background:#0c091a;border:1px solid #57516d;border-radius:7px;padding:7px;font:bold 16px Consolas;text-align:center}
+.kits button::before{content:'';display:inline-block;background:var(--swatch);width:10px;height:10px;border-radius:50%;margin-right:7px;border:1px solid #08071688}
+.controls span{margin-left:auto;font-size:13px;color:var(--muted)}
+.metrics{border-top:1px solid var(--edge);padding:18px 22px;gap:0}
+.metrics div{display:grid;gap:5px;flex:1}
+.metrics strong{font-size:clamp(17px,1.5vw,24px);font-variant-numeric:tabular-nums}
+aside{display:flex;flex-direction:column;gap:16px}
+.panel{padding:20px}
+.panel h2{color:var(--paper);margin:0 0 16px;font-size:13px}
+.panel p{font-size:14px}
+.panel>button{margin:0 4px 8px 0}
+dl{margin:0}
+dl div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff14;padding:12px 0;gap:10px}
+dt{letter-spacing:1px;text-transform:none;font-family:inherit;font-size:13px}
+dd{font-weight:600;font-size:14px;margin:0;text-align:right}
+#summary{color:var(--ice);margin-bottom:15px;font-size:17px;font-weight:700}
+#status{margin-top:10px;color:#dbcdff}
+#status.error{color:#ffb8c7}
+.bar{font-size:13px;margin:12px 0 0;color:var(--muted)}
+.bar span{letter-spacing:1px}
+footer{padding:24px 0;font-size:12px;color:var(--muted)}
+a{color:inherit;text-underline-offset:3px}
+#drop{position:fixed;inset:16px;display:grid;place-items:center;font-size:26px;background:#18132cf5;border:2px dashed var(--ice);border-radius:20px;pointer-events:none;z-index:10}
+#drop[hidden]{display:none}
+@media(max-width:950px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}.stage{height:49vw;min-height:300px}.controls span{width:100%;padding-top:6px}}
+@media(max-width:650px){header{gap:15px}nav{width:100%;gap:6px}.offline{display:none}aside{display:flex}.controls{padding:12px}.controls button{padding:8px 10px;font-size:13px}.metrics{padding:14px}.metrics small{font-size:10px;letter-spacing:0}.metrics strong{font-size:16px}.stage small{left:12px;font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="57" height="34" viewBox="0 0 57 34" aria-hidden="true"><path fill="#ff649e" d="M1 3h13l7 21L37 3h6L24 32H12z"/><path fill="#66ffde" d="m27 3 3 7-5 7-5-14zm20 0h10L36 32h-9z"/><path fill="#fff" d="M1 10h48l-3 5H4z"/><path fill="#251333" d="M6 11h39l-1 2H7z"/></svg><span>VICE <b>VISOR</b></span></div>
+<nav><span class="offline">Offline</span><button id="reset">Load sample</button><button id="open">＋ Open GLB</button><input id="file" type="file" accept=".glb" hidden></nav>
+</header>
+<div class="intro"><div class="kicker">Midnight Customs &nbsp; / &nbsp; Design studio</div><h1>E-Moto <i>Workbench</i></h1>
+<p>Inspect a bike in 3D. Drop a self-contained GLB anywhere to try your own.</p></div>
+<main>
+<div>
+<section>
+<div class="stage" id="stage"><div class="sun"></div><div class="grid"></div><canvas id="canvas" aria-label="3D bike viewer. Use the view and zoom buttons below."></canvas><small id="name">Preparing sample…</small></div>
+<div class="controls">
+<button id="orbit">¾ view</button><button id="side">Side</button><button id="front">Front</button><button id="spin" aria-pressed="false">Spin</button>
+<button id="axles" aria-pressed="false" disabled>Roll wheels</button>
+<button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">＋</button>
+<span>Drag to rotate &nbsp; / &nbsp; Scroll to zoom</span>
+</div>
+<div class="controls kits" id="kits" hidden>
+<button id="kit0" style="--swatch:#ffce40">Firefly</button>
+<button id="kit1" style="--swatch:#279cff">High Tide</button>
+<button id="kit2" style="--swatch:#ad66ff">Afterglow</button>
+<button id="kit3" style="--swatch:#9897aa">Stock</button>
+<label for="number">Plate</label><input id="number" value="86" maxlength="3" inputmode="numeric" pattern="[0-9]{1,3}" aria-label="Showroom race number">
+</div>
+<div class="metrics"><div><small>Triangles</small><strong id="tris">—</strong></div><div><small>Meshes</small><strong id="meshes">—</strong></div><div><small>Materials</small><strong id="materials">—</strong></div><div><small>Animations</small><strong id="clips">—</strong></div></div>
+</section>
+<div class="bar"><span id="scale">Bounds in meters</span> <span>Geometry study only</span></div>
+</div>
+<aside>
+<div class="panel"><h2><span>01</span> Chassis review</h2>
+<p id="summary">Reading mesh groups…</p>
+<dl>
+<div><dt>Front wheel</dt><dd id="fw">—</dd></div>
+<div><dt>Rear wheel</dt><dd id="rw">—</dd></div>
+<div><dt>Fork / steering</dt><dd id="fork">—</dd></div>
+<div><dt>Wheel spacing</dt><dd id="spacing">—</dd></div>
+<div><dt>Skin joints</dt><dd id="joints">—</dd></div>
+</dl>
+<p id="verdict"></p>
+</div>
+<div class="panel"><h2><span>02</span> Surface check</h2>
+<button id="paint" aria-pressed="true">Materials</button><button id="wheels" aria-pressed="false">Wheel groups</button><button id="wire" aria-pressed="false">Wireframe</button>
+<p>Wheel groups use node names. Cyan marks the front, pink the rear. Check pivots, clearance and animation separately.</p>
+<p id="status" role="status">Use a current browser with WebGL 2 and import maps. Files stay on this device.</p></div>
+</aside>
+</main>
+<footer><span>Vice Visor &nbsp; / &nbsp; Joe Martin</span>
+<span>Sample by <a href="https://www.innerscene.com/tools/library/3d-parts/lightweight-electric-dirt-bike-19-in-wheels-643a42ca" target="_blank" rel="noopener noreferrer">Innerscene</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a> · Generic electric dirt bike</span><span>Three.js r180 · MIT</span></footer>
+<div id="drop" hidden>Drop a .glb to inspect</div>
+<!--
+@@LICENSE@@
+-->
+<script type="importmap">@@IMPORTS@@</script>
+<script type="application/octet-stream" id="sample">@@MODEL@@</script>
+<script type="module">@@CODE@@</script>
+</body></html>

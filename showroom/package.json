@@ -1,0 +1,11 @@
+{
+  "name": "vice-visor-emoto-workbench",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --experimental-vm-modules test.cjs"
+  },
+  "devDependencies": {
+    "three": "0.180.0"
+  }
+}

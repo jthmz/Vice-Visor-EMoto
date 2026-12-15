@@ -1,0 +1,7 @@
+* text=auto
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.glb binary
+*.png binary
+*.html text eol=lf
+*.txt text eol=lf
