@@ -9,7 +9,16 @@ function Update-EmotoGarage {
     $Folder = [IO.Path]::GetFullPath($Folder)
     $garage = Join-Path $Folder 'garage.txt'
     $receipt = Join-Path $Folder 'emoto-v1.receipt'
-    $pack = @('sanchez 32400005','manchez 62200005','enduro 7e500001')
+    # 0.3.1 supports only Normal / Sport / Quick. An unrecognized tune or
+    # kit makes that reader reject the entire Garage. Never emit preview bits.
+    $pack = @('sanchez 32100005','manchez 62200005','enduro 72300001')
+    # The original local preview used the same receipt format. Recognize its
+    # exact rows as alternatives while keeping ownership strictly per line.
+    $alternates = @{
+        'sanchez 32100005' = 'sanchez 32400005'
+        'enduro 72300001' = 'enduro 7e500001'
+    }
+    $known = $pack + @($alternates.Values)
     $base = 'garage-v1 Coast'
     $lf = [string][char]10
     $utf = [Text.UTF8Encoding]::new($false,$true)
@@ -34,7 +43,13 @@ function Update-EmotoGarage {
     foreach ($row in $rows) {
         if ($row -cnotmatch '^[a-z0-9_]+ [a-fA-F0-9]{8}$') { throw 'Unrecognized Garage row. No changes.' }
     }
-    $present = @($pack | Where-Object { $rows -contains $_ })
+    $present = @($pack | Where-Object {
+        ($rows -contains $_) -or ($alternates.ContainsKey($_) -and ($rows -contains $alternates[$_]))
+    })
+    $advanced = @($alternates.Values | Where-Object { $rows -contains $_ })
+    if ($advanced.Count -and $Action -ne 'Remove') {
+        Write-Warning 'Existing preview bikes need a matching preview. To switch to stable, remove the preview pack first. See README.md.'
+    }
     if ($Action -eq 'Status') {
         return "$($present.Count)/3 E-Moto presets found. $($rows.Count)/32 Garage spaces used."
     }
@@ -44,13 +59,16 @@ function Update-EmotoGarage {
         $owned = @([IO.File]::ReadAllLines($receipt,$utf))
         if ($owned.Count -lt 1 -or $owned.Count -gt 3) { throw 'Unexpected E-Moto receipt.' }
         foreach ($item in $owned) {
-            if ($pack -cnotcontains $item) { throw 'Unrecognized E-Moto receipt.' }
+            if ($known -cnotcontains $item) { throw 'Unrecognized E-Moto receipt.' }
         }
     }
     if ($Action -eq 'Install') {
-        $add = @($pack | Where-Object { $rows -notcontains $_ })
+        $add = @($pack | Where-Object { $present -notcontains $_ })
         if (!$add.Count) { return 'All three builds are already in this Garage.' }
         if ($rows.Count+$add.Count -gt 32) { throw "Free $($add.Count) spaces in the Garage before installing. No changes." }
+        # A preview row may have been removed or edited by its owner. Do
+        # not keep a stale claim or adopt a manually imported replacement.
+        $owned = @($owned | Where-Object { $rows -ccontains $_ })
         $rows += $add
         $owned = @(($owned+$add) | Select-Object -Unique)
     } else {
@@ -94,6 +112,6 @@ function Update-EmotoGarage {
     } finally {
         foreach ($file in @($staged,$proof)) { if ([IO.File]::Exists($file)) { [IO.File]::Delete($file) } }
     }
-    if ($Action -eq 'Install') { return "Added $($add.Count) builds. Open F10 > Garage, below Last ride." }
+    if ($Action -eq 'Install') { return "Added $($add.Count) builds. Press F10, then G. Look for the numbered Garage rows." }
     return 'Removed unchanged E-Moto builds. Edited bikes and other saves remain in your Garage.'
 }

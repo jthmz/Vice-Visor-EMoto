@@ -18,6 +18,18 @@ function Check-Refusal([string]$name,[string]$data) {
     Check-Result ($blocked -and [IO.File]::ReadAllText("$dir\garage.txt") -ceq $data) $name
 }
 try {
+    # Keep the public pack within the original release's Build::checked
+    # nibble limits for paint, windows, glow, rims, wheels, power and lights.
+    $limits = @(8,6,4,8,14,3,2,8)
+    $public = @('garage-v1 Coast','sanchez 32100005','manchez 62200005','enduro 72300001')
+    Check-Result (($expected -join $lf) -ceq ($public -join $lf)) '0.3.1 bike identities'
+    foreach ($line in $expected[1..3]) {
+        $code = [Convert]::ToUInt32($line.Split(' ')[1],16)
+        for ($slot=0; $slot -lt $limits.Count; $slot++) {
+            $choice = ($code -shr ($slot*4)) -band 15
+            Check-Result ($choice -le $limits[$slot]) "stable slot $slot on $line"
+        }
+    }
     $g = "$root\empty"
     Update-EmotoGarage $g Status | Out-Null
     Check-Result (!(Test-Path $g)) 'read only status'
@@ -51,6 +63,31 @@ try {
     $blocked=$false
     try { Update-EmotoGarage $g Remove | Out-Null } catch { $blocked=$true }
     Check-Result ($blocked -and [IO.File]::ReadAllLines("$g\garage.txt").Length -eq 5) 'ambiguous removal'
+    $g = "$root\advanced"
+    [void][IO.Directory]::CreateDirectory($g)
+    $preview = @('sanchez 32400005','manchez 62200005','enduro 7e500001')
+    $original = (@('garage-v1 Coast','elegy 62307121')+$preview+'') -join $lf
+    [IO.File]::WriteAllText("$g\garage.txt",$original)
+    [IO.File]::WriteAllLines("$g\emoto-v1.receipt",[string[]]$preview)
+    Check-Result ((Update-EmotoGarage $g Status -WarningAction SilentlyContinue) -like '3/3*') 'recognize preview'
+    Update-EmotoGarage $g Install -WarningAction SilentlyContinue | Out-Null
+    Check-Result ([IO.File]::ReadAllText("$g\garage.txt") -ceq $original) 'no duplicate preview bikes'
+    Update-EmotoGarage $g Remove | Out-Null
+    Check-Result ([IO.File]::ReadAllText("$g\garage.txt") -ceq ('garage-v1 Coast'+$lf+'elegy 62307121'+$lf)) 'old receipt removal'
+    Update-EmotoGarage $g Install | Out-Null
+    Check-Result (([IO.File]::ReadAllLines("$g\garage.txt")[2..4] -join $lf) -ceq ($expected[1..3] -join $lf)) 'switch to stable'
+    $g = "$root\mixed"
+    [void][IO.Directory]::CreateDirectory($g)
+    $mixed = (@('garage-v1 Coast',$preview[0],'manchez 62200004','') -join $lf)
+    [IO.File]::WriteAllText("$g\garage.txt",$mixed)
+    # The preview Sanchez was manually installed. The installer added the
+    # other bikes, then the rider edited Manchez and deleted Enduro.
+    [IO.File]::WriteAllLines("$g\emoto-v1.receipt",[string[]]$preview[1..2])
+    Update-EmotoGarage $g Install -WarningAction SilentlyContinue | Out-Null
+    Check-Result (([IO.File]::ReadAllLines("$g\emoto-v1.receipt") -join $lf) -ceq ($expected[2..3] -join $lf)) 'retire stale receipt'
+    Check-Result ([IO.File]::ReadAllLines("$g\garage.txt").Length -eq 5) 'one bike per stock preset'
+    Update-EmotoGarage $g Remove | Out-Null
+    Check-Result ([IO.File]::ReadAllText("$g\garage.txt") -ceq $mixed) 'keep manual preview and edited bike'
     Write-Output "$cases isolated tests passed"
 } finally {
     $real = (Resolve-Path -LiteralPath $root).Path
