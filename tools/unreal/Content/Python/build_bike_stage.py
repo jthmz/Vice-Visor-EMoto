@@ -125,6 +125,10 @@ def dress(folder):
     light("01 · Key", (-215,-215,365), focus, 280, 155, 18000, (1.,.955,.90), True)
     light("02 · Fill", (270,-195,205), focus, 210, 235, 5200, (.79,.90,1.), False)
     light("03 · Rim", (0,200,240), focus, 350, 42, 8600, (.46,.77,1.), False)
+    # Face the backdrop, away from the paint. Keep the key neutral while
+    # picking up the two studio colors in the wall and polished edges.
+    light("04 · Coral wash", (-220,218,120), (-235,340,115), 220, 95, 5200, (1.,.20,.11), False)
+    light("05 · Ice wash", (220,218,120), (235,340,115), 220, 95, 4400, (.09,.61,1.), False)
     for title, pos, aim, fov in (
         ("A · Pair", (0,-660,145), focus, 43),
         ("B · Light Bee X", (-280,-235,94), (-118,0,52), 50),

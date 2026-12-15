@@ -57,7 +57,11 @@ if (!$level -or $NewTake) {
         throw 'Please close the editor before importing the pair.'
     }
     Write-Output 'Building a new studio map. The first shader compile may take several minutes.'
-    $options = @(('"' + $project + '"'), ('-ExecutePythonScript="' + $build + '"'), '-nosplash', '-unattended', '-nop4')
+    # UE parses backslash escapes in the Python argument. A dated Windows
+    # directory such as \2026 can otherwise turn into an octal character.
+    $scriptPath = $build.Replace('\', '/')
+    $options = @(('"' + $project + '"'), ('-ExecutePythonScript="' + $scriptPath + '"'),
+                 '-RenderOffscreen', '-nosplash', '-unattended', '-nop4')
     $job = Start-Process -FilePath $command -ArgumentList $options -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -Wait -PassThru
     if ($job.ExitCode) { throw "Unreal import failed ($($job.ExitCode)). See Saved\Logs." }
     $after = Get-CompletedTake

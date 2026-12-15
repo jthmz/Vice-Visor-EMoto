@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import struct
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -45,16 +46,108 @@ def named_parts(doc):
         node["name"] = name
 
 
+class Capture(unittest.TestCase):
+    """Exercise the capture decisions without an editor, GPU or model files."""
+
+    def setUp(self):
+        self.ue = Mock()
+        with patch.dict("sys.modules", {"unreal": self.ue}):
+            import capture_bike_stills
+        self.stills = capture_bike_stills
+
+    def test_export_keeps_complete_chunks_and_rejects_bad_dimensions_or_damage(self):
+        import zlib
+        import struct
+
+        def chunk(name, payload):
+            return struct.pack(">I", len(payload)) + name + payload + struct.pack(">I", zlib.crc32(name+payload))
+
+        data = (b"\x89PNG\r\n\x1a\n" +
+                chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) +
+                chunk(b"IDAT", zlib.compress(b"\0\x80\x80\x80")) + chunk(b"IEND", b""))
+        self.assertEqual(self.stills.png_end(data + b"unused bytes", 1, 1), len(data))
+        self.assertEqual(self.stills.png_end(data, 1, 1), len(data))
+        for invalid in (data[:-12], data[:-1], data[:32]+b"\x00"+data[33:]):
+            with self.assertRaises(RuntimeError):
+                self.stills.png_end(invalid, 1, 1)
+        with self.assertRaisesRegex(RuntimeError, "size"):
+            self.stills.png_end(data, 2, 1)
+
+    def test_shared_exposure_and_blank_rejection(self):
+        def pilot(mid, high):
+            gray = lambda c: SimpleNamespace(r=c, g=c, b=c)
+            return [gray(0)] * 1500 + [gray(mid)] * 12000 + [gray(high)] * 900
+
+        read = self.ue.RenderingLibrary.read_render_target
+        read.side_effect = [pilot(35, 68), pilot(95, 229), pilot(61, 160), pilot(0, 0)]
+        bias, levels = self.stills.meter(None, Mock(), None)
+        self.assertGreater(bias, -5)
+        self.assertEqual(levels, [0, 95, 229])
+        self.assertEqual(self.stills.meter(None, Mock(), bias), (bias, [0, 61, 160]))
+        with self.assertRaisesRegex(RuntimeError, "Blank"):
+            self.stills.meter(None, Mock(), bias)
+
+    def test_export_error_cleans_up_temporary_camera(self):
+        actors, folder = Mock(), Mock()
+        actors.get_selected_level_actors.return_value = [Mock()]
+        scene = {label: Mock() for label in self.stills.ACTORS}
+        loaded = (None, actors, scene, folder, "TwinFloor")
+        with patch.object(self.stills, "load_take", return_value=loaded), \
+             patch.object(self.stills, "meter", return_value=(-4, [1, 100, 220])), \
+             patch.object(self.stills, "write_frame", side_effect=OSError("disk full")), \
+             self.assertRaisesRegex(OSError, "disk full"):
+            self.stills.main()
+        self.assertTrue(actors.spawn_actor_from_class.call_args.kwargs["transient"])
+        actors.destroy_actor.assert_called_once_with(actors.spawn_actor_from_class.return_value)
+        actors.set_selected_level_actors.assert_called_once_with(actors.get_selected_level_actors.return_value)
+
+
 class Stage(unittest.TestCase):
+    def check_uvs(self, packed, indices):
+        # Reconstruct the normalized UVs and the half-precision values used
+        # by a standard static mesh. Every face must have usable UV gradients.
+        uv = [tuple(c/65535 for c in point) for point in struct.iter_unpack("<2H", packed)]
+        half = [struct.unpack("<2e", struct.pack("<2e", *p)) for p in uv]
+        for coords in (uv, half):
+            for i in range(0, len(indices), 3):
+                (x, y), (a, b), (c, d) = (coords[j] for j in indices[i:i+3])
+                self.assertGreater(abs((a-x)*(d-y) - (b-y)*(c-x)), 1e-7)
+
     def test_scene_preserves_geometry(self):
         source = fixture()
         packed, stats = stage.inspection_mesh(source, "Fixture")
         a,b = sections(source),sections(packed)
-        self.assertEqual(a[1], b[1])
+        self.assertEqual(b[1][:len(a[1])], a[1])
+        self.assertEqual(b[0]["buffers"], [{"byteLength":len(b[1])}])
+        self.assertEqual(len(b[1]), len(a[1]) + 4 * stats["vertices"])
+        for key in ("accessors", "bufferViews"):
+            self.assertEqual(b[0][key][:len(a[0][key])], a[0][key])
         self.assertEqual(len(b[0]["meshes"]),1)
-        self.assertEqual(b[0]["meshes"][0]["primitives"], [m["primitives"][0] for m in a[0]["meshes"]])
+        primitives = b[0]["meshes"][0]["primitives"]
+        end = len(a[1])
+        for p in primitives:
+            uv = b[0]["accessors"][p["attributes"].pop("TEXCOORD_0")]
+            view = b[0]["bufferViews"][uv["bufferView"]]
+            self.assertEqual((uv["type"], uv["componentType"], uv["normalized"]), ("VEC2", 5123, True))
+            self.assertEqual(uv["count"], b[0]["accessors"][p["attributes"]["POSITION"]]["count"])
+            self.assertEqual((view["target"], view["byteOffset"], view["byteLength"]), (34962, end, 12))
+            self.check_uvs(b[1][end:end+12], [0, 1, 2])
+            end += 12
+        self.assertEqual(primitives, [m["primitives"][0] for m in a[0]["meshes"]])
         self.assertEqual((stats["triangles"],stats["vertices"]),(4,12))
         self.assertEqual(packed,stage.inspection_mesh(source,"Fixture")[0])
+
+    def test_curved_shell_and_tiny_edges_survive_half_uvs(self):
+        # Three orthogonal walls, a sub-grid triangle sharing a wall edge,
+        # and a detached piece smaller than one grid cell of the first shell.
+        vertices = [(0,0,0), (1,0,0), (0,1,0), (0,0,1), (.000001,.000001,0),
+                    (0,0,2), (0,.000001,2), (0,0,2.000001)]
+        indices = [0,1,2, 0,2,3, 0,3,1, 1,3,2, 0,4,1, 5,6,7]
+        packed = stage.tangent_uvs(vertices, [(i,) for i in indices])
+        self.assertEqual(len(packed), len(vertices)*4)
+        self.check_uvs(packed, indices)
+        with self.assertRaisesRegex(ValueError, "Zero-area"):
+            stage.tangent_uvs(vertices, [(0,), (0,), (2,)])
 
     def test_rejects_missing_and_unbaked_parts(self):
         for malformed in (
@@ -85,8 +178,9 @@ class Stage(unittest.TestCase):
         for code, fork in (("LBX", "gold"), ("Ultra", "black_fork")):
             packed, report = stage.inspection_mesh(source, code, finishes=True)
             doc, binary = sections(packed)
-            self.assertEqual(binary, payload)
-            self.assertEqual(doc["accessors"], original["accessors"])
+            self.assertEqual(binary[:len(payload)], payload)
+            self.assertEqual(doc["accessors"][:len(original["accessors"])], original["accessors"])
+            self.assertEqual(binary, sections(stage.inspection_mesh(source, code)[0])[1])
             self.assertEqual(report["source_sha256"], stage.sha(source))
             self.assertEqual(report["source_base_colors"], 3)
             self.assertEqual([p["material"] for p in doc["meshes"][0]["primitives"]], [0,0,1,2])
@@ -164,6 +258,7 @@ class Stage(unittest.TestCase):
                 self.assertFalse(out.exists())
                 (base/"Ultra-studio-fit.glb").write_bytes(fixture())
                 report = stage.stage(base,out)
+                self.assertTrue((out/"Content/Python/capture_bike_stills.py").is_file())
                 saved = json.loads((out/"Private/models.json").read_text())
                 self.assertEqual(report,saved)
                 for slug,meta in saved.items():
