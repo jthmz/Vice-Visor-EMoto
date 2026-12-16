@@ -16,6 +16,7 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | Ride the Garage presets in offline story mode | Get the [latest signed Vice Visor release](https://github.com/jthmz/Vice-Visor/releases/latest) for Windows x64. Follow [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) for the matching runner, story plugin and separate ViceHook 0.9.0 runtime. Bring your own game files for story build 1.0.2.1. [Install the presets below](#ride-in-game). |
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
 | Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
+| Swap the Volta for a rally build | [Volta 72 Solstice](tools/electric/solstice/README.md) adds twin lamps, a raised tail and sunset battery panels. It uses the same Volta slot. |
 | Compare a model in Blender and Unreal | [Measure wheel contact and check the materials](docs/mesh-review.md) before fitting a rider. |
 | See what might join the garage | [Review five Stark and Talaria candidates](docs/model-scout.md), including creator credits and the work each still needs. |
 

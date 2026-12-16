@@ -6,6 +6,8 @@
 
 Open [volta-72.glb](volta-72.glb) in Blender to inspect the compact electric chassis. The source includes separate wheel assemblies, a steering unit, a battery enclosure, an electric drive cover, a coil spring and a chain. The narrow seat sits about 82 cm above the ground. The paint scheme uses Midnight Atlantic, ivory and tangerine.
 
+Try [Solstice](solstice/README.md) for a taller rally silhouette with twin projector lamps, a sunflower battery shell and a raised tail. It shares Volta’s ride slot and packs into a separate folder.
+
 ## Make an optional bike pack
 
 Use **Node 18 or newer**. In PowerShell, start at the root of an extracted Vice Visor E-Moto checkout. The commands use the included GLB and run offline.
