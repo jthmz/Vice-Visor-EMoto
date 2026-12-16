@@ -13,7 +13,8 @@ const {packedArray}=require('./split-bike.cjs')
 
 const bindings={
   'light-bee-x':{id:1,model:'sanchez',hash:0x10D323D555AC74DBn},
-  'ultra-bee':{id:2,model:'manchez',hash:0x502184DCCEADEC47n}
+  'ultra-bee':{id:2,model:'manchez',hash:0x502184DCCEADEC47n},
+  'volta-72':{id:3,model:'sanchez',hash:0x10D323D555AC74DBn}
 }
 const roles=['frame','steering','front','rear']
 const identity=[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]

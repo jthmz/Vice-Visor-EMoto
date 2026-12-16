@@ -22,6 +22,9 @@ Use Node 18 or newer. Run `node .\test-pack.cjs` for a synthetic conversion and 
 | --- | --- | --- | --- |
 | light-bee-x | 1 | sanchez | 0x10D323D555AC74DB |
 | ultra-bee | 2 | manchez | 0x502184DCCEADEC47 |
+| volta-72 | 3 | sanchez | 0x10D323D555AC74DB |
+
+For the included [Volta 72](../tools/electric/README.md), use the dedicated pack command and the reviewed anchors. It uses its own file and rig ID even though it shares the Sanchez donor. Earlier runners with only two slots cannot load it.
 
 For a stationary check, make a private profile like this one. Record the reviewed values as 64 lowercase hex digits. The source digest covers the reduced input GLB before splitting. The rig digest covers the final rig.json bytes.
 
@@ -46,7 +49,7 @@ For checked alignment, add the matching `model` field under `donor` in the mappi
 node .\pack-bike.cjs .\parts .\approved.json .\new-output .\review .\donor.glb .\mapping.json
 ~~~
 
-The output folder must be new. Each file is named either light-bee-x.vvbike or ultra-bee.vvbike. Its companion file appends .sha256 and contains the SHA-256 of the entire binary as 64 lowercase hexadecimal characters followed by one LF. This digest detects accidental corruption. It provides no proof of who created the file.
+The output folder must be new. The filename is the bike field followed by `.vvbike`. Its companion file appends .sha256 and contains the SHA-256 of the entire binary as 64 lowercase hexadecimal characters followed by one LF. This digest detects accidental corruption. It provides no proof of who created the file.
 
 ## Check rear suspension motion
 

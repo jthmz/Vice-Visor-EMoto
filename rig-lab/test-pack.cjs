@@ -112,6 +112,20 @@ const results=[light,heavy].map(({files,profile,rig},i)=>{
 })
 
 const {files,profile}=light
+// A shared donor never implies a shared renderer binding or an overwritable
+// pack name. Volta still needs its own reviewed rig and mode.
+const volta=inputs()
+volta.rig.bike=volta.profile.bike='volta-72'
+volta.files.set('rig.json',enc(volta.rig))
+volta.profile.rigSha256=sha(volta.files.get('rig.json'))
+const third=pack(volta.files,volta.profile)
+assert.equal(third.name,'volta-72.vvbike')
+assert.equal(third.bytes.readUInt32LE(12),3)
+assert.equal(third.bytes.readBigUInt64LE(16),0x10D323D555AC74DBn)
+assert.equal(third.bytes.readUInt32LE(172),0)
+assert.throws(()=>pack(files,{...profile,bike:'volta-72'}),/Wrong bike/)
+assert.throws(()=>pack(volta.files,{...volta.profile,model:'manchez'}),/sanchez/)
+results.push(third)
 const coated=inputs(false,{KHR_materials_clearcoat:{clearcoatFactor:.35,clearcoatRoughnessFactor:.3}})
 assert(pack(coated.files,coated.profile).bytes.subarray(256).equals(results[0].bytes.subarray(256)))
 for(const ext of [
@@ -170,4 +184,4 @@ try {
   if(fs.existsSync(folder))fs.rmdirSync(folder)
   fs.rmdirSync(temp)
 }
-console.log('Both donor bindings, binary assembly, alignment modes, colors, digests and rejection cases passed.')
+console.log('Three bike bindings, binary assembly, alignment modes, colors, digests and rejection cases passed.')

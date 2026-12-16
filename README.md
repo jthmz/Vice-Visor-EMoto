@@ -15,10 +15,11 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | Try colors and race numbers in 3D | Double-click **showroom → index.html** in the extracted folder. Use a current Chrome or Edge browser with WebGL 2. No game or installer required. |
 | Ride the Garage presets in offline story mode | Get the [latest signed Vice Visor release](https://github.com/jthmz/Vice-Visor/releases/latest) for Windows x64. Follow [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) for the matching runner, story plugin and separate ViceHook 0.9.0 runtime. Bring your own game files for story build 1.0.2.1. [Install the presets below](#ride-in-game). |
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
+| Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
 
 **What changes in the game?** The pack adds three saved Garage designs using the game's existing Sanchez, Manchez and Enduro. The bikes keep their original engine sounds, gearing and tires. Paint can vary with lighting and the model's available surfaces. Your stock spawns stay the same.
 
-**Looking for the Surrons?** We've ridden the **Light Bee X** and **Ultra Bee** in a separate Windows lab with private models. The ZIP contains the three Garage presets, a generic showroom bike and tools for creators. It contains no Surron models. The showroom's custom paint edits and race numbers stay in the viewer.
+**Looking for the Surrons?** We've ridden the **Light Bee X** and **Ultra Bee** in a separate Windows lab with private models. Those models stay private. The showroom's custom paint edits and race numbers stay in the viewer.
 
 ## Ride in game
 
@@ -61,6 +62,12 @@ With the game and launcher closed, open `%LOCALAPPDATA%\larp\data\7952987A` in F
 - **Undo** · Remove manually added builds individually in F10. Automatic backups from the installer sit beside the Garage as `garage.txt.*.bak`.
 
 ## For creators
+
+### Volta 72
+
+![Volta 72 studio render showing a teal battery fairing with an orange flash, ivory race plates and laced wheels](tools/electric/volta-72.png)
+
+The **Volta 72** is our compact electric dirt bike. Look closely at the battery enclosure, exposed coil, two-tone rims and twin LED headlight. Its wheels and fork use [tevy’s CC0 Dirt Bike](https://tevy.dev/models/dirt-bike) as a starting point. The [workshop](tools/electric/README.md) includes the finished GLB, a Blender scene builder and an optional pack for a compatible lab. Installing the three Garage presets leaves this model alone.
 
 ### From the studio to the street
 
