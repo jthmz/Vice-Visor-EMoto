@@ -23,8 +23,11 @@ Use Node 18 or newer. Run `node .\test-pack.cjs` for a synthetic conversion and 
 | light-bee-x | 1 | sanchez | 0x10D323D555AC74DB |
 | ultra-bee | 2 | manchez | 0x502184DCCEADEC47 |
 | volta-72 | 3 | sanchez | 0x10D323D555AC74DB |
+| ember-mx | 4 | manchez | 0x502184DCCEADEC47 |
 
 For the included [Volta 72](../tools/electric/README.md), use the dedicated pack command and the reviewed anchors. It uses its own file and rig ID even though it shares the Sanchez donor. Earlier runners with only two slots cannot load it.
+
+[Ember MX](../tools/electric/ember/README.md) has its own packer and a fourth ID. It needs a future runner and plugin with an explicit Ember slot. Never rename an Ember pack to replace an Ultra Bee.
 
 For a stationary check, make a private profile like this one. Record the reviewed values as 64 lowercase hex digits. The source digest covers the reduced input GLB before splitting. The rig digest covers the final rig.json bytes.
 

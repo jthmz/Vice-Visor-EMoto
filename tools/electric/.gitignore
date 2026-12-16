@@ -2,3 +2,4 @@
 # other local model and all ride packages ignored by the root rules.
 !volta-72.glb
 !/solstice/solstice.glb
+!/ember/ember-mx.glb

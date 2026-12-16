@@ -1,0 +1,8 @@
+Ember MX / an independent electric motocross study by Joe Martin and Vice Visor contributors.
+Original body, frame, electric drive, cockpit, suspension details, spoke lacing and finishes.
+Fork, handlebars and wheel assemblies adapted from Dirt Bike v1 by tevy (CC0 1.0), https://tevy.dev/models/dirt-bike
+https://creativecommons.org/publicdomain/zero/1.0/
+https://tevy.dev/models/dirt-bike/v1/lod0.glb
+Original input SHA-256 1d7e3c531acd519281015e17a0408fa7a6f3d7749e7c2367e3016b270c903fbe
+Proportions reference the Stark VARG MX 1.2. No affiliation with or approval by Stark Future.
+https://starkfuture.com/products/stark-varg

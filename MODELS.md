@@ -6,6 +6,10 @@ The goal is a bike that looks right at a stop, turns its front wheel with the fo
 
 The [Volta 72 workshop](tools/electric/README.md) includes an electric dirt bike with original battery housing, frame, swingarm, drive, lights and graphics. Its fork and wheel assemblies come from [Dirt Bike v1 by tevy](https://tevy.dev/models/dirt-bike), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The included model has its own third rig ID. It shares the Sanchez donor with the Light Bee X. The regular Garage installer leaves both packs alone.
 
+## Ember MX
+
+[Ember MX](tools/electric/ember/README.md) uses the same CC0 source for its running gear. The new electric conversion has an original chassis, a high arched fender and a flatter black saddle. Its own ID 4 reserves a Manchez slot alongside Ultra Bee. The offline mesh and packer are available here. A ride trial requires a future compatible build.
+
 ## Models used in the Windows lab
 
 The private Light Bee X and Ultra Bee tests began with the **MAXAPACITY Sur-Ron 3D Model Pack**. Credit to MAXAPACITY for the procedural visualization models. Joe Martin’s Vice Visor project adds the reduced bike assemblies, fitting, materials and runtime rendering. The source files and converted bikes stay private. The models listed below are separate research references.

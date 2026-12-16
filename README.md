@@ -17,6 +17,7 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
 | Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
 | Swap the Volta for a rally build | [Volta 72 Solstice](tools/electric/solstice/README.md) adds twin lamps, a raised tail and sunset battery panels. It uses the same Volta slot. |
+| Inspect a full-size motocross bike | [Ember MX](tools/electric/ember/README.md) includes an original scarlet race body and a 1,487 mm wheelbase. Open the GLB now. A ride trial needs a future build with a fourth slot. |
 | Compare a model in Blender and Unreal | [Measure wheel contact and check the materials](docs/mesh-review.md) before fitting a rider. |
 | See what might join the garage | [Review five Stark and Talaria candidates](docs/model-scout.md), including creator credits and the work each still needs. |
 
@@ -71,6 +72,12 @@ With the game and launcher closed, open `%LOCALAPPDATA%\larp\data\7952987A` in F
 ![Volta 72 studio render showing a teal battery fairing with an orange flash, ivory race plates and laced wheels](tools/electric/volta-72.png)
 
 The **Volta 72** is our compact electric dirt bike. Look closely at the battery enclosure, exposed coil, two-tone rims and twin LED headlight. Its wheels and fork use [tevy’s CC0 Dirt Bike](https://tevy.dev/models/dirt-bike) as a starting point. The [workshop](tools/electric/README.md) includes the finished GLB, a Blender scene builder and an optional pack for a compatible lab. Installing the three Garage presets leaves this model alone.
+
+### Ember MX · 11
+
+[![Two side views and two three-quarter views of the scarlet Ember MX with a broad arched front fender, black saddle and bronze chain](tools/electric/ember/angles.png)](tools/electric/ember/README.md)
+
+The [Ember workshop](tools/electric/ember/README.md) includes the model, its generator and two offline pack modes. The images above are geometry previews. In-game rider fit still needs testing. The Garage installer leaves Ember, Volta and both Bee slots alone.
 
 ### From the studio to the street
 
