@@ -8,11 +8,11 @@ The [Volta 72 workshop](tools/electric/README.md) includes an electric dirt bike
 
 ## Ember MX
 
-[Ember MX](tools/electric/ember/README.md) uses the same CC0 source for its running gear. The new electric conversion has an original chassis, a high arched fender and a flatter black saddle. Its own ID 4 reserves a Manchez slot alongside Ultra Bee. The offline mesh and packer are available here. A ride trial requires a future compatible build.
+[Ember MX](tools/electric/ember/README.md) uses the same CC0 source for its running gear. The electric conversion has an original chassis, a high arched fender and a flatter black saddle. Its own ID 4 reserves a Manchez slot alongside Ultra Bee. We [rode Ember at full length](https://jthmz.github.io/Vice-Visor/street-test/#ember) in a separate Windows lab on VODKA 0.7.6. The [0.4.3 fitting guide](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests) covers the matching runner, plugin and manual-fit pack.
 
 ## Models used in the Windows lab
 
-The private Light Bee X and Ultra Bee tests began with the **MAXAPACITY Sur-Ron 3D Model Pack**. Credit to MAXAPACITY for the procedural visualization models. Joe Martin’s Vice Visor project adds the reduced bike assemblies, fitting, materials and runtime rendering. The source files and converted bikes stay private. The models listed below are separate research references.
+The private Light Bee X and Ultra Bee tests began with the **MAXAPACITY Sur-Ron 3D Model Pack**. Credit to MAXAPACITY for the procedural visualization models. See [MAXAPACITY on YouTube](https://www.youtube.com/@MAXAPACITY) for real-world riding. Joe Martin’s Vice Visor project adds the reduced bike assemblies, fitting, materials and runtime rendering. The source files and converted bikes stay private. The models listed below are separate research references.
 
 ## Download candidates
 

@@ -6,7 +6,7 @@
 
 **[Open the Ember MX model](ember-mx.glb)** in Blender or a glTF 2.0 viewer. Look for the raised ribs on the saddle, separate bronze rollers on the drive chain and the cooling channels beside the motor. The fork turns as one assembly. Each wheel rolls around its own axle.
 
-Ember is a standalone model. The packer reserves **ID 4** and the filename **ember-mx.vvbike**. A future Windows runner and story plugin must both support Ember before a ride trial. Sharing Manchez physics does not make an Ultra Bee slot compatible. Keep each model under its own name. The Garage installer leaves these files alone.
+Ember is a standalone model. The packer reserves **ID 4** and the filename **ember-mx.vvbike**. To ride it, use the matching [Vice Visor 0.4.3 Windows runner and story plugin](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests) in a separate test installation. Ember and Ultra Bee share Manchez physics but use different slots. Keep each model under its own name. The Garage installer leaves these files alone.
 
 ## Inspect or pack it offline
 
@@ -17,7 +17,7 @@ node .\tools\electric\ember\test.cjs
 node .\tools\electric\ember\pack.cjs ..\Ember-parked
 ~~~
 
-The default package is parked-only. For a future separate test copy with its own Ember entry, prepare the manual-fit variant in another folder.
+The default package is parked-only. For a ride trial, prepare the manual-fit variant in another folder.
 
 ~~~powershell
 node .\tools\electric\ember\pack.cjs ..\Ember-trial --manual-fit
@@ -37,7 +37,9 @@ These measurements are from the unscaled source mesh. A runner can fit the model
 | Front / rear rolling radius | 347 / 340 mm |
 | Steering axis | 27° from vertical |
 
-The four assemblies have 53,179 vertices and 38,340 triangles. The checks cover the [axle and steering pivots](landmarks.json), all 12,812 source wheel triangles, tread at 64 angles per wheel, and sampled clearance at 0, 75 and 150 mm of upward travel. The body check includes 13 steering angles. The vehicle’s handling, rider animation and road contact still need in-game verification.
+The four assemblies have 53,179 vertices and 38,340 triangles. The checks cover the [axle and steering pivots](landmarks.json), all 12,812 source wheel triangles, tread at 64 angles per wheel, and sampled clearance at 0, 75 and 150 mm of upward travel. The body check includes 13 steering angles.
+
+[See the in-game ride and side view](https://jthmz.github.io/Vice-Visor/street-test/#ember). We rode at 100% length on level pavement in a short Windows test on VODKA 0.7.6. Slopes, longer rides and the full range of rider poses still need testing.
 
 ## Rebuild the mesh
 
