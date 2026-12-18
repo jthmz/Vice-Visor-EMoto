@@ -1,0 +1,40 @@
+VICE VISOR   /   E-MOTO                                   0.4.4
+Joe Martin   /   MAXAPACITY
+
+LIGHT BEE X    //    ULTRA BEE    //    VOLTA 72    //    EMBER MX
+
+ALREADY USING VICE VISOR 0.4.4?
+Skip installation. All four bikes are in F10 > Spawn > E-Moto.
+
+WANT A SEPARATE PROFILE WITHOUT THE DESKTOP DASHBOARD?
+Bring your own offline game 1.0.2.1, VODKA 0.7.6 runtime files
+and ViceHook 0.9.0 on 64-bit Windows. This installer uses the Vice
+Visor runner and in-game menu. It starts with fresh saves.
+
+  1   Extract everything and review the scripts.
+  2   Run Install-Bikes.cmd once. Setup downloads the matching
+      0.4.4 runner, plugin and notices from GitHub and checks them.
+  3   Close any game and dashboard normally. Run Play-Bikes.cmd.
+      Leave its window open until you quit the game.
+
+FIRST RIDE
+Stand on foot on flat ground. Press F10 or hold Menu / Options
+for a moment and release. X / Square opens Spawn.
+
+  Spawn > E-Moto > pick a bike > Spawn parked
+  Stay within 6 meters, looking at the bike.
+  Ride this bike > Confirm & mount
+
+Press F9 to see your speed. Get off and choose Restore original
+before changing bikes. Try a side view for the Volta's suspension.
+
+KEEP YOUR SAVES
+The separate profile lives in %LOCALAPPDATA%\ViceVisor-EMoto.
+Back up its data folder before moving anything. This copy stays
+on version 0.4.4. It has no automatic updater.
+
+See docs\standalone.md for manual setup, offline installation,
+credits and removal. Open it in any text editor.
+
+Watch the ride   https://youtu.be/DnbWiSzSdKM
+MAXAPACITY       https://www.youtube.com/@MAXAPACITY

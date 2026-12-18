@@ -1,8 +1,12 @@
 # Vice Visor E-Moto
 
-**[Download E-Moto ZIP](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip)** · [Get Vice Visor](https://github.com/jthmz/Vice-Visor) · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md)
+**[Watch all four bikes](https://youtu.be/DnbWiSzSdKM)** · [Download this project](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip) · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md)
 
-Add three custom dirt bikes to your **Vice Visor Garage** in VODKA. Try colors and race numbers on a generic electric dirt bike in the offline showroom. Created by **Joe Martin**.
+Ride the **Light Bee X, Ultra Bee, Volta 72 and Ember MX** in offline story mode. Created by **Joe Martin / [MAXAPACITY](https://www.youtube.com/@MAXAPACITY)**.
+
+**Already playing Vice Visor 0.4.4?** Stand on foot in an open area and choose **F10 → Spawn → E-Moto → pick a bike → Spawn parked**. Choose **Ride this bike → Confirm & mount**. No extra install required.
+
+**Want to skip the dashboard?** The [standalone installer](docs/standalone.md) sets up a separate copy with fresh saves. It uses the same 0.4.4 runner and in-game menu. You supply a compatible VODKA runtime, ViceHook and your offline game. Extract the package, run **Install-Bikes.cmd** once, then use **Play-Bikes.cmd**.
 
 ![Blue and yellow Firefly concept, race number 86, on a generic electric dirt bike in the offline showroom](workbench.png)
 
@@ -13,7 +17,8 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | I want to… | Start here |
 | --- | --- |
 | Try colors and race numbers in 3D | Double-click **showroom → index.html** in the extracted folder. Use a current Chrome or Edge browser with WebGL 2. No game or installer required. |
-| Ride the Garage presets in offline story mode | Get the [latest signed Vice Visor release](https://github.com/jthmz/Vice-Visor/releases/latest) for Windows x64. Follow [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) for the matching runner, story plugin and separate ViceHook 0.9.0 runtime. Bring your own game files for story build 1.0.2.1. [Install the presets below](#ride-in-game). |
+| Ride the four electric models without the dashboard | [Install-Bikes.cmd](docs/standalone.md) creates a separate offline profile. |
+| Add three paint and power presets for the stock bikes | [Install.cmd](#ride-in-game) adds three designs to your existing Vice Visor Garage. |
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
 | Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
 | Swap the Volta for a rally build | [Volta 72 Solstice](tools/electric/solstice/README.md) adds twin lamps, a raised tail and sunset battery panels. It uses the same Volta slot. |
@@ -21,11 +26,11 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | Compare a model in Blender and Unreal | [Measure wheel contact and check the materials](docs/mesh-review.md) before fitting a rider. |
 | See what might join the garage | [Review five Stark and Talaria candidates](docs/model-scout.md), including creator credits and the work each still needs. |
 
-**What changes in the game?** The pack adds three saved Garage designs using the game's existing Sanchez, Manchez and Enduro. The bikes keep their original engine sounds, gearing and tires. Paint can vary with lighting and the model's available surfaces. Your stock spawns stay the same.
-
-**Looking for the Surrons?** [Watch the Light Bee X and Ultra Bee](https://jthmz.github.io/Vice-Visor/street-test/#bees) in our separate Windows lab. The models are private adaptations of the MAXAPACITY pack. For real-world riding, visit [MAXAPACITY on YouTube](https://www.youtube.com/@MAXAPACITY). The showroom’s paint and race numbers stay in the viewer.
+**What changes in the game?** The four converted models ship in the [0.4.4 runner](https://github.com/jthmz/Vice-Visor/releases/tag/vice-visor-v0.4.4). The original MAXAPACITY design files stay private. The separate Garage presets use the game's existing Sanchez, Manchez and Enduro with their original engine sounds, gearing and tires. The showroom’s paint and race numbers stay in the viewer.
 
 ## Ride in game
+
+The following steps are only for the **three Garage presets**. For the four electric models use the [E-Moto guide](docs/standalone.md).
 
 1. Start **Play Vice Visor** once with the default regular profile. Check that **F10 → G** opens Garage. Close the game and launcher normally. The installer leaves Studio and custom profile locations alone.
 2. Open **Install.cmd** and read the result. It backs up an existing Garage, preserves its theme and appends only missing presets. You need up to three free slots out of 32. If Windows blocks the script, use the [manual steps](#manual-install).
@@ -50,6 +55,8 @@ Pick **Firefly**, **High Tide** or **Afterglow**, then type up to three digits i
 Drop a self-contained GLB to review your own geometry locally. The page works offline and keeps files on your device. **Load sample** returns to the color and plate editor. See the [workbench guide and credits](showroom/README.md).
 
 ## Remove or switch editions
+
+For **Play-Bikes.cmd**, follow [Back up or remove the separate profile](docs/standalone.md#back-up-or-remove-the-separate-profile). The steps below apply to Garage presets.
 
 Close both the game and launcher, then open **Remove.cmd**. The receipt tracks exact lines the installer added. Earlier rows and edited builds stay in the Garage. If the installer flags duplicate rows, remove extra copies yourself in **Garage → numbered bike → Remove from Garage**. Confirm once more. Keeping or removing a saved build leaves the current game world alone.
 
