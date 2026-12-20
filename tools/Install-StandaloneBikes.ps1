@@ -1,15 +1,25 @@
 #requires -Version 5.1
 # Standalone E-Moto. Uses the signed Vice Visor 0.4.4 game pair, without the desktop dashboard.
-# -Check inspects prerequisites only. -PackageDirectory selects strictly offline installation.
+# -Check inspects prerequisites only. Add -PassThru for a single preflight result.
+# -PackageDirectory selects strictly offline installation.
+# -Fresh uses packaged shaders and retrieves pinned prerequisites on install only.
 [CmdletBinding(DefaultParameterSetName='Install')]
 param(
     [Parameter(ParameterSetName='Install')][ValidateNotNullOrEmpty()][string]$SourceDirectory,
     [Parameter(ParameterSetName='Install')][ValidateNotNullOrEmpty()][string]$PackageDirectory,
     [Parameter(ParameterSetName='Install')][ValidateNotNullOrEmpty()][string]$GameExe,
+    [Parameter(ParameterSetName='Install')][switch]$Fresh,
+    [Parameter(ParameterSetName='Install')][switch]$Dashboard,
     [Parameter(ParameterSetName='Play',Mandatory)][switch]$Play,
-    [switch]$Check
+    [switch]$Check,
+    [switch]$PassThru
 )
 $ErrorActionPreference = 'Stop'
+if ($PassThru -and !$Check) { throw '-PassThru requires -Check.' }
+if ($Dashboard) { $Fresh = $true }
+if ($Fresh -and ($PackageDirectory -or $SourceDirectory)) {
+    throw 'Clean setup downloads its own support files. Omit -SourceDirectory and -PackageDirectory or turn off -Fresh.'
+}
 if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or ![Environment]::Is64BitOperatingSystem) {
     throw 'E-Moto needs 64-bit Windows.'
 }
@@ -108,9 +118,10 @@ function Assert-OfflineTitle([string]$Path) {
         if (!$ok -or $reader.ReadUInt32() -ne 0x0B06D000) { throw 'Offline story build 1.0.2.1 is required.' }
     } finally { $reader.Dispose() }
 }
-function Get-SupportFiles([string]$Root) {
+function Get-SupportFiles([string]$Root,[switch]$ShadersOnly) {
     $files = @{}
     foreach ($name in $catalog.Keys) {
+        if ($ShadersOnly) { break }
         $folder = $name.Split('\')[0]
         if ($folder -in 'dlss','streamline','fsr','xess','mfg' -and ![IO.Directory]::Exists("$Root\$folder")) { continue }
         Assert-BikeFile "$Root\$name" $catalog[$name]
@@ -145,13 +156,62 @@ function Get-SupportFiles([string]$Root) {
     try { $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes(($main -join [char]10)))).Replace('-','') }
     finally { $sha.Dispose() }
     if ($hash -ne 'f202d8af838dc19cb010dd2df9850b5f6f5006484492524045f5992a259a45c4') {
-        throw 'Missing or incompatible shader-replace files. Choose a working VODKA 0.7.6 runtime.'
+        throw 'Incompatible shaders. Choose the matching Vice Visor 0.7.6 runtime or use clean setup.'
     }
     return $files
 }
+function Get-SetupShaders {
+    $manifest = Get-LocalPath "$PSScriptRoot\Bike-Shaders.sha256"
+    if (![IO.File]::Exists($manifest) -or ![IO.File]::Exists("$PSScriptRoot\Save-BikePrerequisites.ps1")) {
+        throw 'Clean setup needs the E-Moto setup ZIP. Extract the entire package or select a compatible runtime folder.'
+    }
+    if ([IO.FileInfo]::new($manifest).Length -gt 64KB) { throw 'Invalid shader list.' }
+    $files = Get-SupportFiles $PSScriptRoot -ShadersOnly
+    $seen = @{}
+    foreach ($line in [IO.File]::ReadAllLines($manifest)) {
+        if ($line -cnotmatch '^([a-fA-F0-9]{64})  ((?:nvidia-od/)?[0-9a-f]{16}\.[a-z]+\.[a-z]+)$') {
+            throw 'Invalid shader entry. Extract the original setup ZIP again.'
+        }
+        $key = 'shader-replace\' + $Matches[2].Replace('/','\')
+        if ($seen.ContainsKey($key) -or $files[$key] -ne $Matches[1]) { throw "Damaged or missing setup file. Check $key" }
+        $seen[$key] = $true
+    }
+    if ($files.Count -ne 196 -or $seen.Count -ne $files.Count) { throw 'Missing shader files. Extract the whole E-Moto setup ZIP.' }
+    return $files
+}
+function Select-BikeRuntime {
+    param([string]$Base,[string]$HomeDir,[string]$Game,[string]$SourceDirectory)
+    # Accept one complete runtime. A matching ViceHook alone says nothing about
+    # shader compatibility, especially after a new Americas Launcher build.
+    $candidates = if ($SourceDirectory) { $SourceDirectory } else {
+        "$Base\AmericasLauncher\sources\vodka\target\release"
+        "$Base\ViceVisor\runtime"
+    }
+    $failures = @()
+    foreach ($candidate in $candidates) {
+        try {
+            $source = Get-LocalPath $candidate
+            foreach ($dir in $source,([IO.Path]::GetDirectoryName($Game))) {
+                if ($HomeDir.StartsWith($dir.TrimEnd('\') + '\',[StringComparison]::OrdinalIgnoreCase)) {
+                    throw 'The standalone folder must be outside the game and VODKA folders.'
+                }
+            }
+            Write-Host "Checking VODKA support files and ViceHook 0.9.0 in $source"
+            $files = Get-SupportFiles $source
+            return [pscustomobject]@{ SourceDirectory=$source; Files=$files }
+        } catch {
+            if ($SourceDirectory) { throw }
+            $failures += "$candidate - $($_.Exception.Message)"
+            Write-Host "Skipping incompatible runtime. $($_.Exception.Message)"
+        }
+    }
+    throw ("No compatible VODKA 0.7.6 runtime found. Use -SourceDirectory to choose another folder." +
+        [Environment]::NewLine + ($failures -join [Environment]::NewLine))
+}
 
 $base = Get-LocalPath $env:LOCALAPPDATA
-$homeDir = Join-Path $base 'ViceVisor-EMoto'
+$profileName = if ($Dashboard) { 'ViceVisor' } else { 'ViceVisor-EMoto' }
+$homeDir = Join-Path $base $profileName
 $runtime = Join-Path $homeDir 'runtime'
 $marker = 'story-0.4.4.txt'
 Assert-PlainPath $homeDir
@@ -176,7 +236,12 @@ if ($Play) {
         }
     }
     Write-Host 'E-Moto 0.4.4 ready. On foot, open F10 > Spawn > E-Moto > Spawn parked > Ride this bike.'
-    if ($Check) { return }
+    if ($Check) {
+        if ($PassThru) {
+            [pscustomobject]@{ GameExe=$game; SourceDirectory=$runtime; ProfileDirectory=$homeDir; Installed=$true }
+        }
+        return
+    }
     if (Get-Process -Name vodka,larp,ViceVisor-Launch -ErrorAction SilentlyContinue) { throw 'Close VODKA and the dashboard before starting E-Moto.' }
     $info = [Diagnostics.ProcessStartInfo]::new("$runtime\vodka.exe", ('run "' + $game + '" --execute'))
     $info.UseShellExecute = $false
@@ -200,11 +265,12 @@ if ($Play) {
 }
 
 if ([IO.Directory]::Exists($homeDir) -or [IO.File]::Exists($homeDir)) {
+    if ($Dashboard) { throw 'Vice Visor already has a folder. Use your existing dashboard. No files were replaced.' }
     throw "Existing folder left untouched. Use Play-Bikes.cmd -Check or back up and move $homeDir first."
 }
 if (!$GameExe) {
     $config = Get-LocalPath "$base\AmericasLauncher\config.json"
-    if (![IO.File]::Exists($config)) { throw 'Set up Americas Launcher or supply -GameExe and -SourceDirectory.' }
+    if (![IO.File]::Exists($config)) { throw 'Choose game_scarlett_master.exe in your game folder or provide its path with -GameExe.' }
     $prefs = [IO.File]::ReadAllText($config) | ConvertFrom-Json
     $GameExe = $prefs.GameExe
     if (!$GameExe) { throw 'Choose the game in Americas Launcher or pass -GameExe.' }
@@ -212,20 +278,20 @@ if (!$GameExe) {
 }
 $game = Get-LocalPath $GameExe
 Assert-OfflineTitle $game
-if (!$SourceDirectory) {
-    $SourceDirectory = "$base\AmericasLauncher\sources\vodka\target\release"
-    if (![IO.File]::Exists("$SourceDirectory\mods\ViceHook.dll") -and [IO.File]::Exists("$base\ViceVisor\runtime\mods\ViceHook.dll")) {
-        $SourceDirectory = "$base\ViceVisor\runtime"
+if ($Fresh) {
+    $source = $PSScriptRoot
+    $files = Get-SetupShaders
+    if ($Dashboard) {
+        & "$PSScriptRoot\New-BikeDashboard.ps1" -Stage $homeDir -GameExe $game -Check
     }
+    $gameRoot = [IO.Path]::GetDirectoryName($game).TrimEnd('\') + '\'
+    if ($homeDir.StartsWith($gameRoot,[StringComparison]::OrdinalIgnoreCase)) { throw 'The separate profile must be outside the game folder.' }
+    Write-Host 'Clean setup will download ViceHook 0.9.0, Direct3D 12 and SDL3. No other launcher is required.'
+} else {
+    $selection = Select-BikeRuntime $base $homeDir $game $SourceDirectory
+    $source = $selection.SourceDirectory
+    $files = $selection.Files
 }
-$source = Get-LocalPath $SourceDirectory
-foreach ($dir in $source,([IO.Path]::GetDirectoryName($game))) {
-    if ($homeDir.StartsWith($dir.TrimEnd('\') + '\',[StringComparison]::OrdinalIgnoreCase)) {
-        throw 'The standalone folder must be outside the game and VODKA folders.'
-    }
-}
-Write-Host "Checking VODKA support files and ViceHook 0.9.0 in $source"
-$files = Get-SupportFiles $source
 $local = @{}
 $assets = $pair.Clone()
 if ($PackageDirectory) {
@@ -242,15 +308,32 @@ if ($PackageDirectory) {
     $assets[$notice] = $noticeHash
     Write-Host "Installation will fetch the pinned runner, plugin and notices from $release"
 }
-Write-Host "New isolated install with separate saves and cache in $homeDir"
-if ($Check) { Write-Host 'Preflight passed. No files downloaded or installed.'; return }
+if ($Dashboard) { Write-Host "New dashboard in $homeDir with regular story saves and signed updates." }
+else { Write-Host "New isolated install with separate saves and cache in $homeDir" }
+if ($Check) {
+    Write-Host 'Preflight passed. No files downloaded or installed.'
+    if ($PassThru) {
+        [pscustomobject]@{ GameExe=$game; SourceDirectory=$source; ProfileDirectory=$homeDir; Installed=$false; Fresh=[bool]$Fresh; Dashboard=[bool]$Dashboard }
+    }
+    return
+}
 
 # Publish by renaming a new sibling only after every staged file passes verification.
-$stage = Join-Path $base ('ViceVisor-EMoto.stage-' + [Guid]::NewGuid().ToString('N'))
+$stage = Join-Path $base ($profileName + '.stage-' + [Guid]::NewGuid().ToString('N'))
 if ([IO.Directory]::Exists($stage)) { throw 'Staging conflict. Retry installation.' }
 $client = $null
 try {
-    foreach ($dir in 'runtime','runtime\mods','data','cache') { [void][IO.Directory]::CreateDirectory("$stage\$dir") }
+    if ($Dashboard -and @(Get-Process | Where-Object { $_.ProcessName -in 'vodka','larp','game_scarlett_master','ViceVisor-Launch' }).Count) {
+        throw 'Close the game and Vice Visor before installing the dashboard.'
+    }
+    [void][IO.Directory]::CreateDirectory("$stage\runtime")
+    if (!$Dashboard) {
+        foreach ($dir in 'data','cache') { [void][IO.Directory]::CreateDirectory("$stage\$dir") }
+    }
+    if ($Fresh) {
+        & "$PSScriptRoot\Save-BikePrerequisites.ps1" -Destination "$stage\runtime"
+    }
+    [void][IO.Directory]::CreateDirectory("$stage\runtime\mods")
     if (!$PackageDirectory) {
         Add-Type -AssemblyName System.Net.Http
         $client = [Net.Http.HttpClient]::new()
@@ -277,7 +360,17 @@ try {
         [IO.File]::Copy("$source\$name",$dst)
         Assert-BikeFile $dst $files[$name]
     }
-    [IO.File]::WriteAllText("$stage\$marker",$game)
+    if ($Fresh) {
+        $verified = Get-SupportFiles "$stage\runtime"
+        if ($verified.Count -ne 202) { throw 'Unexpected clean runtime. Verify the extracted package.' }
+        Assert-BikeFile "$stage\runtime\licenses\ViceHook-LICENSE.txt" '9E8D8A269B27678D68D53AD7BC4289829D007ADA86C7D6BD1E9B8234D0905013'
+        Assert-BikeFile "$stage\runtime\licenses\ViceHook-NOTICE.md" '7F3F6F717EA8DB1DC49047624F51963DDAD798D09DC10C21A4147B0C4F1A7814'
+    }
+    if ($Dashboard) {
+        & "$PSScriptRoot\New-BikeDashboard.ps1" -Stage $stage -GameExe $game
+    } else {
+        [IO.File]::WriteAllText("$stage\$marker",$game)
+    }
     Assert-PlainPath $stage
     Assert-PlainPath $homeDir
     [IO.Directory]::Move($stage,$homeDir)
@@ -285,4 +378,5 @@ try {
     Write-Warning "Installation did not complete. Any partial files remain in $stage"
     throw
 } finally { if ($client) { $client.Dispose() } }
-Write-Host 'Installed all four E-Motos. Start Play-Bikes.cmd when you are ready. Your first ride starts with fresh saves.'
+if ($Dashboard) { Write-Host 'Vice Visor is ready. Open Play Vice Visor.cmd to start the dashboard.' }
+else { Write-Host 'Installed all four E-Motos. Start Play-Bikes.cmd when you are ready. Your first ride starts with fresh saves.' }

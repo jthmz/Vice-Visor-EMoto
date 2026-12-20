@@ -6,16 +6,27 @@ LIGHT BEE X    //    ULTRA BEE    //    VOLTA 72    //    EMBER MX
 ALREADY USING VICE VISOR 0.4.4?
 Skip installation. All four bikes are in F10 > Spawn > E-Moto.
 
-WANT A SEPARATE PROFILE WITHOUT THE DESKTOP DASHBOARD?
-Bring your own offline game 1.0.2.1, VODKA 0.7.6 runtime files
-and ViceHook 0.9.0 on 64-bit Windows. This installer uses the Vice
-Visor runner and in-game menu. It starts with fresh saves.
+NEW TO E-MOTO?
+  1   Extract All. Use 64-bit Windows and your own offline game
+      build 1.0.2.1. Review the scripts, then open Start Here.cmd.
+  2   Choose your route. If asked, use Choose game and select
+      game_scarlett_master.exe in your game folder.
+  3   Review the files and click Install. Close your other game
+      before playing. Keep the extracted folder for next time.
 
-  1   Extract everything and review the scripts.
-  2   Run Install-Bikes.cmd once. Setup downloads the matching
-      0.4.4 runner, plugin and notices from GitHub and checks them.
-  3   Close any game and dashboard normally. Run Play-Bikes.cmd.
-      Leave its window open until you quit the game.
+BIKES ONLY
+  Separate VODKA and the full F10 menu. Fresh saves. No dashboard.
+  After setup use Play-Bikes.cmd. Leave its window open during play.
+
+VICE VISOR + VODKA
+  Full setup ZIP only. Signed updates and your regular story saves.
+  Back up those saves first. Use Play Vice Visor.cmd next time.
+  If already installed, use the existing dashboard.
+
+The setup ZIP includes matching shaders. Clean setup downloads
+the checked 0.4.4 runner and plugin, SDL3, Direct3D 12 and
+ViceHook 0.9.0. No other launcher is required for clean setup.
+The source checkout alone requires a compatible runtime folder.
 
 FIRST RIDE
 Stand on foot on flat ground. Press F10 or hold Menu / Options
@@ -29,7 +40,7 @@ Press F9 to see your speed. Get off and choose Restore original
 before changing bikes. Try a side view for the Volta's suspension.
 
 KEEP YOUR SAVES
-The separate profile lives in %LOCALAPPDATA%\ViceVisor-EMoto.
+The Bikes only profile lives in %LOCALAPPDATA%\ViceVisor-EMoto.
 Back up its data folder before moving anything. This copy stays
 on version 0.4.4. It has no automatic updater.
 

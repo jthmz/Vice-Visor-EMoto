@@ -6,7 +6,7 @@ Ride the **Light Bee X, Ultra Bee, Volta 72 and Ember MX** in offline story mode
 
 **Already playing Vice Visor 0.4.4?** Stand on foot in an open area and choose **F10 → Spawn → E-Moto → pick a bike → Spawn parked**. Choose **Ride this bike → Confirm & mount**. No extra install required.
 
-**Want to skip the dashboard?** The [standalone installer](docs/standalone.md) sets up a separate copy with fresh saves. It uses the same 0.4.4 runner and in-game menu. You supply a compatible VODKA runtime, ViceHook and your offline game. Extract the package, run **Install-Bikes.cmd** once, then use **Play-Bikes.cmd**.
+**First time?** See [two ways to ride](docs/standalone.md). Extract the setup ZIP and open **Start Here.cmd**. **Bikes only** gives you a separate offline story with the full F10 menu. **Vice Visor + VODKA** uses regular saves and checks for signed updates. Both include the same four bikes. The source checkout alone needs a compatible runtime folder.
 
 ![Blue and yellow Firefly concept, race number 86, on a generic electric dirt bike in the offline showroom](workbench.png)
 
@@ -17,7 +17,7 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | I want to… | Start here |
 | --- | --- |
 | Try colors and race numbers in 3D | Double-click **showroom → index.html** in the extracted folder. Use a current Chrome or Edge browser with WebGL 2. No game or installer required. |
-| Ride the four electric models without the dashboard | [Install-Bikes.cmd](docs/standalone.md) creates a separate offline profile. |
+| Ride the four electric models without the dashboard | [Start Here.cmd → Bikes only](docs/standalone.md) creates a separate offline profile. |
 | Add three paint and power presets for the stock bikes | [Install.cmd](#ride-in-game) adds three designs to your existing Vice Visor Garage. |
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
 | Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
