@@ -1,14 +1,29 @@
 # Vice Visor E-Moto
 
-**[Download E-Moto ZIP](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip)** · [Get Vice Visor](https://github.com/jthmz/Vice-Visor) · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md)
+**[Get Vice Visor for Windows](https://github.com/jthmz/Vice-Visor/releases/latest)** · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) · [Rider site](https://vice-visor.lovable.app/#emoto) · [Download E-Moto creator ZIP](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip)
 
-Add three custom dirt bikes to your **Vice Visor Garage** in VODKA. Try colors and race numbers on a generic electric dirt bike in the offline showroom. Created by **Joe Martin**.
+**Want to ride?** The stable Vice Visor **0.4.4** release runs on VODKA **0.7.6** and includes the Light Bee X, Ultra Bee, Volta 72 and Ember MX. Open **F10 → Spawn → E-Moto**, pick a bike and choose **Spawn parked → Ride this bike → Confirm & mount**. [Read the ride guide](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ride-in-regular-play-or-mandy-mode).
 
-![Blue and yellow Firefly concept, race number 86, on a generic electric dirt bike in the offline showroom](workbench.png)
+**Want to build?** This repository’s optional creator ZIP includes three Garage presets for stock motorcycles, model tools and an offline showroom. You can ride all four electric bikes without installing the ZIP.
+
+## MAXAPACITY ride films
+
+Joe Martin ([@MAXAPACITY](https://www.youtube.com/@MAXAPACITY)) recorded these clips in an offline Windows PC test build using **VODKA 0.8.1**. Speeds are in-game readings with ride assists enabled. There is no PS5 build.
+
+| Film | What to watch for | Watch |
+| --- | --- | --- |
+| **Unpause** · Light Bee X | The 120 mph approach and a Photo Mode freeze above traffic | [YouTube Shorts](https://www.youtube.com/shorts/NvI_h4C1lz0) · [TikTok](https://www.tiktok.com/@maxapacitybikes/video/7721497431963110687) |
+| **Triple Digits** · Ember MX | At 0:07 the F9 speed display reads 101 mph | [YouTube Shorts](https://www.youtube.com/shorts/IPufJJGM95w) · [TikTok](https://www.tiktok.com/@maxapacitybikes/video/7721497651203673375) |
+
+Earlier films include [Air Time](https://www.youtube.com/shorts/grKYwk7t_2Y) on the Light Bee X and [High Voltage](https://www.youtube.com/shorts/slzFj2wUQUk) with the Ultra Bee and Ember MX.
+
+Ember MX is an original design inspired by the Stark VARG. This independent project has no manufacturer endorsement.
 
 ## Pick your first ride
 
-Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** folder. Keep the files and folders together.
+![Blue and yellow Firefly concept, race number 86, on a generic electric dirt bike in the offline showroom](workbench.png)
+
+For the presets and creator tools, choose **Extract All** on the creator ZIP and open the **Vice-Visor-EMoto-main** folder. Keep the files and folders together.
 
 | I want to… | Start here |
 | --- | --- |
@@ -17,15 +32,17 @@ Extract the ZIP with **Extract All** and open the **Vice-Visor-EMoto-main** fold
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
 | Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
 | Swap the Volta for a rally build | [Volta 72 Solstice](tools/electric/solstice/README.md) adds twin lamps, a raised tail and sunset battery panels. It uses the same Volta slot. |
-| Inspect a full-size motocross bike | [Ember MX](tools/electric/ember/README.md) includes an original scarlet race body and a 1,487 mm wheelbase. Open the GLB or [set up a separate 0.4.3 ride trial](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests). |
+| Inspect a full-size motocross bike | [Ember MX](tools/electric/ember/README.md) includes an original scarlet race body and a 1,487 mm wheelbase. Open the GLB or [review the in-game fit tests](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests). |
 | Compare a model in Blender and Unreal | [Measure wheel contact and check the materials](docs/mesh-review.md) before fitting a rider. |
 | See what might join the garage | [Review five Stark and Talaria candidates](docs/model-scout.md), including creator credits and the work each still needs. |
 
 **What changes in the game?** The pack adds three saved Garage designs using the game's existing Sanchez, Manchez and Enduro. The bikes keep their original engine sounds, gearing and tires. Paint can vary with lighting and the model's available surfaces. Your stock spawns stay the same.
 
-**Looking for the Surrons?** [Watch the Light Bee X and Ultra Bee](https://jthmz.github.io/Vice-Visor/street-test/#bees) in our separate Windows lab. The models are private adaptations of the MAXAPACITY pack. For real-world riding, visit [MAXAPACITY on YouTube](https://www.youtube.com/@MAXAPACITY). The showroom’s paint and race numbers stay in the viewer.
+**Looking for the Surrons?** [Compare the Light Bee X and Ultra Bee in game](https://jthmz.github.io/Vice-Visor/street-test/#bees) or [rotate the upcoming models in the studio preview](https://jthmz.github.io/Vice-Visor/bee-showroom/). The original MAXAPACITY design files stay private. The showroom’s paint and race numbers stay in the viewer.
 
 ## Ride in game
+
+These steps install the three Garage presets. For the four electric bikes, use **F10 → Spawn → E-Moto**.
 
 1. Start **Play Vice Visor** once with the default regular profile. Check that **F10 → G** opens Garage. Close the game and launcher normally. The installer leaves Studio and custom profile locations alone.
 2. Open **Install.cmd** and read the result. It backs up an existing Garage, preserves its theme and appends only missing presets. You need up to three free slots out of 32. If Windows blocks the script, use the [manual steps](#manual-install).
