@@ -113,6 +113,32 @@ def fork_and_wheels(model, source):
                     model.part('Web relief','Shadow',group).tube(p,add(p,(-.003,0,0)),.019,10)
 
 
+def cell_bank(m, s):
+    """Cast side cover. A tapered bank of recessed cells sits below each air scoop."""
+    # Pointed ends face up and down. Odd rows sit astride the previous web.
+    # Step outward from the flange, into the lip, then back into the dark cell.
+    # The lip has a real edge for highlights, even when viewed nearly head-on.
+    pitch = .016 * 3**.5
+    for row, count in enumerate((2, 3, 6, 7, 8, 9, 10)):
+        y = .492 + .024*row
+        for i in range(count):
+            z = .080 + (i-(count-1)*.5)*pitch
+            if s < 0 and hypot(y-.487,z+.021) < .122:
+                continue  # keep clear of the motor flange on this side
+
+            def rim(x, radius):
+                return [(s*x, y+radius*cos(tau*j/6), z+s*radius*sin(tau*j/6))
+                        for j in range(6)]
+            base = rim(.106, .0159)
+            edge = rim(.115, .0158)
+            lip = rim(.116, .0129)
+            well = rim(.109, .0107)
+            m.part('Cell webs','Magnesium').bridge(base, edge)
+            m.part('Cell bevels','Forged').bridge(edge, lip)
+            m.part('Cell pockets','Carbon').bridge(lip, well)
+            m.part('Cell floors','Shadow').cap(well)
+
+
 def chassis(m):
     p = m.part
     p('Head stock','Hard black').tube(add(TOP,mul(AXIS,-.167)),add(TOP,mul(AXIS,.028)),.043,18)
@@ -130,13 +156,14 @@ def chassis(m):
             p(tag,color).panel(profile,s*x,s*(x+w),b)
         side('Battery flange','Carbon',.097,.011,[(-.102,.538),(-.064,.721),(.094,.907),
                                                (.266,.902),(.299,.827),(.172,.492),(.052,.443)])
-        # Individually stepped cast channels. The forward ends follow the battery taper.
-        for i in range(11):
-            z = -.049+i*.021
-            y = .548 - .003*i
-            h = .682 + .012*i
-            side('Cast fins','Magnesium',.105,.009,
-                 [(z,y),(z+.008,y-.001),(z+.068,h),(z+.061,h+.002)],.0018)
+        cell_bank(m, s)
+        # The lower half of the V follows the sloping pack rather than the skid.
+        side('Cell keel','Magnesium',.098,.020,[(.065,.447),(.180,.507),
+                                               (.183,.535),(.065,.470)],.004)
+        side('Cell keel','Magnesium',.098,.020,[(-.080,.534),(.065,.447),
+                                               (.065,.470),(-.060,.541)],.004)
+        side('Keel bevel','Forged',.118,.002,[(.065,.454),(.162,.505),
+                                               (.169,.516),(.065,.463)],.0004)
         p('Upper truss','Carbon').route([(s*.085,.793,-.155),(s*.091,.874,-.019),
                                          (s*.077,.94,.219),(s*.027,1.016,.376)],.022,11)
         p('Trailing spar','Hard black').route([(s*.071,.826,-.127),(s*.081,.710,-.190),
@@ -147,9 +174,12 @@ def chassis(m):
                                                   (-.137,.619),(-.116,.441),(-.151,.381),(-.205,.384)],.008)
         side('Nose guard','Carbon',.069,.036,[(.101,.369),(.199,.427),(.234,.628),(.156,.501)],.005)
         side('Sump edge','Magnesium',.097,.017,[(-.107,.354),(.052,.355),(.145,.401),(.079,.394)])
-        p('Insulated leads','Amber').route([(s*.096,.502,.085),(s*.125,.499,.093),(s*.126,.531,.117),
-                                           (s*.127,.593,.149),(s*.111,.655,.152)],.0068)
-        p('Cable gland','Hard black').tube((s*.126,.561,.132),(s*.127,.583,.144),.0105,10)
+        p('Insulated leads','Amber').route([(s*.096,.476,.121),(s*.122,.494,.151),
+            (s*.122,.524,.187),(s*.121,.595,.214),(s*.116,.661,.240),
+            (s*.093,.686,.248)],.0058)
+        for y,z in ((.532,.190),(.610,.220)):
+            p('Cable gland','Hard black').tube((s*.121,y-.009,z-.0035),
+                                                (s*.121,y+.009,z+.0035),.0095,10)
         for y,z in ((.568,-.190),(.413,-.165),(.443,.139),(.564,.188)):
             stud(m,s,.123 if z<0 else .107,y,z,.0062)
         side('Peg perch','Hard black',.10,.050,[(-.196,.385),(-.176,.420),(-.119,.395),(-.135,.358)])
@@ -255,17 +285,17 @@ def coachwork(m):
             else: sheet.bridge(prev,ring)
             prev = ring
         sheet.cap(prev)
-    p('Rear fender','Scarlet').loft([(-1.032,1.067,.046,.006),(-.992,1.073,.088,.010),
-        (-.861,1.058,.107,.019),(-.695,1.026,.112,.023),(-.497,.981,.098,.024),
-        (-.286,.933,.087,.021),(-.161,.916,.075,.020)],.6)
-    p('Rear spine','Heat').loft([(-1.022,1.074,.006,.002),(-.953,1.081,.020,.004),
-        (-.852,1.075,.030,.008),(-.728,1.054,.022,.007),(-.609,1.028,.013,.006)])
-    p('Undertray','Carbon').loft([(-.996,1.061,.055,.005),(-.840,1.031,.078,.012),
+    p('Rear fender','Scarlet').loft([(-1.032,1.099,.037,.006),(-.992,1.099,.080,.010),
+        (-.861,1.073,.105,.019),(-.695,1.036,.112,.023),(-.497,.981,.098,.024),
+        (-.286,.925,.070,.015),(-.161,.899,.058,.013)],.6)
+    p('Rear spine','Heat').loft([(-1.022,1.105,.006,.002),(-.953,1.103,.020,.004),
+        (-.852,1.090,.030,.008),(-.728,1.064,.022,.007),(-.609,1.028,.013,.006)])
+    p('Undertray','Carbon').loft([(-.996,1.088,.055,.005),(-.840,1.046,.078,.012),
         (-.615,.986,.085,.011),(-.402,.940,.082,.015),(-.240,.878,.073,.028)])
     p('Saddle base','Lacquer').loft([(-.707,1.043,.084,.009),(-.525,.994,.093,.023),
         (-.349,.956,.084,.026),(-.157,.906,.070,.026),(.034,.879,.062,.028),
         (.195,.939,.062,.024),(.284,.989,.052,.018)])
-    seat = [(-.690,1.055,.074,.018),(-.589,1.037,.09,.038),(-.472,1.005,.092,.044),
+    seat = [(-.782,1.070,.068,.009),(-.690,1.051,.081,.027),(-.589,1.028,.09,.038),(-.472,1.001,.092,.044),
             (-.335,.968,.082,.047),(-.196,.936,.074,.050),(-.088,.915,.069,.049),
             (.011,.913,.067,.047),(.086,.933,.068,.044),(.180,.981,.062,.033),(.254,1.013,.052,.019)]
     p('Gripper seat','Gripper').loft(seat,.42)
@@ -278,13 +308,23 @@ def coachwork(m):
     p('Carbon crown','Lacquer').loft([(.114,.973,.076,.016),(.195,.991,.083,.025),
         (.270,1.024,.072,.027),(.311,1.038,.049,.016),(.345,1.038,.038,.010)])
     for s in (-1,1):
-        blade('Knife tail','Scarlet',s,[(-.895,1.035,1.069,.098),(-.680,.956,1.040,.116),
-              (-.510,.838,.992,.130),(-.320,.737,.943,.134),(-.190,.718,.907,.115),(-.129,.812,.90,.089)])
-        blade('Air tunnel','Shadow',s,[(-.258,.723,.885,.115),(-.125,.605,.911,.117),
-              (-.030,.583,.910,.126),(.082,.602,.937,.134),(.194,.678,.978,.138),(.312,.797,.980,.122)])
-        flank=[(-.196,.804,.887,.093),(-.078,.703,.898,.119),
-              (.036,.654,.920,.143),(.159,.672,.971,.158),(.273,.746,1.009,.156),
-              (.346,.820,.982,.128),(.373,.879,.913,.102)]
+        blade('Knife tail','Scarlet',s,[(-.992,1.087,1.101,.068),(-.826,1.033,1.067,.107),
+              (-.680,.941,1.042,.119),(-.510,.838,.992,.130),(-.320,.737,.943,.134),
+              (-.254,.740,.922,.116),(-.187,.839,.911,.101),(-.154,.884,.900,.089)])
+        blade('Seat welt','Lacquer',s,[(-.489,.983,1.005,.111),(-.338,.936,.970,.113),
+              (-.234,.896,.936,.106),(-.145,.876,.915,.105),(-.035,.883,.914,.107)])
+        blade('Knee guard','Carbon',s,[(-.272,.772,.860,.113),(-.183,.710,.854,.116),
+              (-.118,.697,.826,.120),(-.060,.709,.773,.118),(.022,.707,.718,.120)])
+        # A slim knee pocket feeds the upper blade. Leave an open dark reveal
+        # between the red blade and the lower chin, with space for the cells.
+        blade('Air tunnel','Shadow',s,[(-.283,.795,.886,.108),(-.150,.648,.890,.103),
+              (-.030,.654,.910,.113),(.082,.660,.937,.122),(.194,.689,.978,.126),
+              (.267,.755,.987,.125),(.298,.835,.936,.114)])
+        blade('Chin spoiler','Carmine',s,[(-.111,.736,.745,.115),(.015,.653,.735,.133),
+              (.125,.671,.743,.146),(.242,.761,.800,.140),(.313,.838,.848,.121)])
+        flank=[(-.218,.879,.902,.111),(-.126,.806,.900,.117),(-.035,.737,.910,.122),
+              (.053,.717,.935,.139),(.145,.758,.973,.154),(.234,.822,1.001,.158),
+              (.286,.870,.985,.152),(.302,.901,.961,.143),(.321,.939,.949,.137)]
         blade('Flywing','Scarlet',s,flank)
         # Paint follows the swept compound cheek instead of hovering on a flat decal.
         def cheek(z,q,d=.0015):
@@ -311,11 +351,17 @@ def coachwork(m):
                         quad=(prev[0],prev[1],cur[1],cur[0])
                         p(tag,paint).quad(*(quad if s>0 else quad[::-1]))
                     prev=cur
-        stripe('Lower dart','Carmine',[(.014,.40,.41),(.13,.399,.498),(.257,.49,.503),(.296,.517,.523)],.001)
-        stripe('Long sweep','Heat',[(-.015,.57,.58),(.084,.608,.683),(.19,.648,.788),(.292,.77,.78)],.0013)
-        stripe('Negative space','Lacquer',[(.049,.544,.552),(.155,.56,.64),(.267,.704,.712)],.00165)
-        stripe('Ember spark','Porcelain',[(.115,.53,.533),(.167,.525,.58),(.200,.733,.74)],.002)
-        stripe('Afterglow','Amber',[(.183,.528,.532),(.208,.565,.592),(.231,.704,.708)],.0023)
+        # Sample the paint at each hard break so the sweep stays flush in a turn.
+        stripe('Jet intake','Lacquer',[(-.126,.491,.496),(-.035,.424,.632),
+               (.053,.397,.708),(.145,.432,.695),(.234,.542,.664),
+               (.286,.699,.704)],.0012)
+        stripe('Long sweep','Heat',[(-.126,.520,.524),(-.035,.652,.674),
+               (.053,.718,.79),(.145,.71,.782),(.234,.666,.735),(.286,.707,.711)],.00125)
+        stripe('Hot edge','Carmine',[(-.035,.399,.403),(.053,.388,.394),
+               (.145,.389,.416),(.234,.448,.527),(.286,.632,.641)],.00125)
+        stripe('Ember spark','Porcelain',[(.007,.463,.471),(.053,.446,.547),
+               (.145,.628,.672),(.198,.66,.666)],.0022)
+        stripe('Afterglow','Amber',[(.067,.445,.450),(.092,.454,.508),(.145,.592,.597)],.0022)
         def fin(tag,color,x,yz,w=.0024):
             p(tag,color).panel(yz,s*x,s*(x+w),.00045)
         # Black race panel with a forward edge and a separate recessed lower slash.
@@ -331,17 +377,17 @@ def coachwork(m):
             fin('Number corner','Porcelain',.1375,[(t,base+.086),(t+.023*s,base+.072),
                 (t+.026*s,base+.058),(t-.008*s,base+.062)])
         fin('Team dash','Amber',.1377,[(-.559,.927),(-.508,.913),(-.481,.919),(-.546,.937)])
-        # An oblique inset marks the apex of the faceted shell. Separate folds catch sunlight.
-        fin('Smoke arrow','Carmine',.143,[(.038,.689),(.151,.700),(.293,.801),(.154,.741)],.008)
-        fin('Shroud inset','Lacquer',.150,[(.062,.752),(.192,.765),(.303,.861),(.213,.829)],.008)
+        # Three slanted vanes bridge the intake below the upper blade.
         for i in range(3):
-            z = .135 + .029*i
-            y = .776 + .011*i
-            fin('Flash bars',('Amber','Heat','Porcelain')[i],.1584,
-                [(z,y),(z+.015,y+.006),(z+.035,y+.038),(z+.020,y+.031)],.0018)
-        for y,z,x in ((.898,-.319,.139),(.920,-.523,.138),(.842,.259,.157),
-                      (.737,.107,.151),(.887,-.046,.116)):
-            stud(m,s,x,y,z,.0055)
+            z = .139 + .033*i
+            y = .719 + .023*i
+            fin('Intake vanes','Magnesium',.123,[(z,y),(z+.008,y),
+                (z+.026,y+.081),(z+.017,y+.081)],.010)
+        for y,z in ((.848,-.301),(.964,-.542)):
+            stud(m,s,.138,y,z,.0055)
+        for z,q in ((.258,.47),(-.042,.732)):
+            x,y,_=cheek(z,q)
+            stud(m,s,abs(x),y,z,.0055)
 
 
 def front(m):
@@ -419,15 +465,17 @@ def export(m, dest):
                  steerTop=TOP,steerBottom=add(TOP,mul(AXIS,-.18)))
     dest.mkdir(exist_ok=False)
     (dest/'ember-mx.glb').write_bytes(blob)
-    (dest/'landmarks.json').write_text(json.dumps(anchors,indent=2)+'\n',encoding='utf-8')
+    (dest/'landmarks.json').write_text(json.dumps(anchors,indent=2)+'\n',encoding='utf-8',newline='\n')
     (dest/'CREDITS.txt').write_text(
         'Ember MX / an independent electric motocross study by Joe Martin and Vice Visor contributors.\n'
         'Original body, frame, electric drive, cockpit, suspension details, spoke lacing and finishes.\n'
         'Fork, handlebars and wheel assemblies adapted from '+tevy.CREDIT+'\n'
         'https://creativecommons.org/publicdomain/zero/1.0/\n'+tevy.SOURCE+'\n'
         'Original input SHA-256 '+tevy.SHA256+'\n'
-        'Proportions reference the Stark VARG MX 1.2. No affiliation with or approval by Stark Future.\n'
-        'https://starkfuture.com/products/stark-varg\n',encoding='utf-8')
+        'Original Ember shrouds, tail and recessed cell casting inspired by the Stark VARG MX 1.2.\n'
+        'Independent artwork. No Stark logos or models. No affiliation with or approval by Stark Future.\n'
+        'https://starkfuture.com/products/stark-varg\n'
+        'https://sama.nu/app/uploads/2024/10/varg-12-specsheetv.pdf\n',encoding='utf-8',newline='\n')
     print('Ember MX / %d vertices, %d triangles' % m.geometry())
     print('SHA-256',digest)
 

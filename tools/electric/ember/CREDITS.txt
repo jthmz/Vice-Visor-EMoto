@@ -4,5 +4,7 @@ Fork, handlebars and wheel assemblies adapted from Dirt Bike v1 by tevy (CC0 1.0
 https://creativecommons.org/publicdomain/zero/1.0/
 https://tevy.dev/models/dirt-bike/v1/lod0.glb
 Original input SHA-256 1d7e3c531acd519281015e17a0408fa7a6f3d7749e7c2367e3016b270c903fbe
-Proportions reference the Stark VARG MX 1.2. No affiliation with or approval by Stark Future.
+Original Ember shrouds, tail and recessed cell casting inspired by the Stark VARG MX 1.2.
+Independent artwork. No Stark logos or models. No affiliation with or approval by Stark Future.
 https://starkfuture.com/products/stark-varg
+https://sama.nu/app/uploads/2024/10/varg-12-specsheetv.pdf

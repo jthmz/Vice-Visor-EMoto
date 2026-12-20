@@ -8,7 +8,7 @@ const {split} = require('../../../rig-lab/split-bike.cjs')
 const {pack, save} = require('../../../rig-lab/pack-bike.cjs')
 
 const sha = data => createHash('sha256').update(data).digest('hex')
-const sourceSha256 = 'bd76df871acd10a1c898334980283bf5fa15cb50070a372361e58f04c3b95a2e'
+const sourceSha256 = 'fa7334136b015cd1504971ced71fd4a1a09a4219b572d9c532e5c983facb077f'
 const anchors = {
   sourceSha256,
   front: [0, .347, .745],
@@ -20,7 +20,7 @@ const anchors = {
 function readSource() {
   const file = path.join(__dirname, 'ember-mx.glb')
   const entry = fs.lstatSync(file)
-  if (!entry.isFile() || entry.size !== 1604928) throw Error('Expected the included Ember MX GLB')
+  if (!entry.isFile() || entry.size !== 1867856) throw Error('Expected the included Ember MX GLB')
   return fs.readFileSync(file)
 }
 

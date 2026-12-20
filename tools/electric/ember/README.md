@@ -4,9 +4,9 @@
 
 *Four views of the included model under simple inspection lights. No in-game footage.*
 
-**[Open the Ember MX model](ember-mx.glb)** in Blender or a glTF 2.0 viewer. Look for the raised ribs on the saddle, separate bronze rollers on the drive chain and the cooling channels beside the motor. The fork turns as one assembly. Each wheel rolls around its own axle.
+**[Open the Ember MX model](ember-mx.glb)** in Blender or a glTF 2.0 viewer. Follow the red ridge from the tail into the saddle, then look under the folded shrouds for three intake vanes on each side. The battery cover has 77 recessed hexagonal pockets with bevels that catch the light. The shorter bank clears the motor cover. The fork turns as one assembly. Each wheel rolls around its own axle.
 
-Ember is a standalone model. The packer reserves **ID 4** and the filename **ember-mx.vvbike**. To ride it, use the matching [Vice Visor 0.4.3 Windows runner and story plugin](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests) in a separate test installation. Ember and Ultra Bee share Manchez physics but use different slots. Keep each model under its own name. The Garage installer leaves these files alone.
+Ember is a standalone model. The packer reserves **ID 4** and the filename **ember-mx.vvbike**. For ride tests use a matching [Vice Visor Windows runner and story plugin](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md) that supports this model revision. Ember and Ultra Bee share Manchez physics but use different slots. Keep each model under its own name. The Garage installer leaves these files alone.
 
 ## Inspect or pack it offline
 
@@ -37,9 +37,9 @@ These measurements are from the unscaled source mesh. A runner can fit the model
 | Front / rear rolling radius | 347 / 340 mm |
 | Steering axis | 27° from vertical |
 
-The four assemblies have 53,179 vertices and 38,340 triangles. The checks cover the [axle and steering pivots](landmarks.json), all 12,812 source wheel triangles, tread at 64 angles per wheel, and sampled clearance at 0, 75 and 150 mm of upward travel. The body check includes 13 steering angles.
+The four assemblies have 63,160 vertices and 41,782 triangles. The tests cover the [axle and steering pivots](landmarks.json), all 12,812 source wheel triangles, tread at 64 angles per wheel, and sampled clearance at 0, 75 and 150 mm of upward travel. The body check includes 13 steering angles. Across those samples the shrouds clear the estimated fork tube envelope by at least 14 mm. The tests also compare the geometry of the steering assembly, wheels, pegs, swingarms and shock to the previous ride pack.
 
-[See the in-game ride and side view](https://jthmz.github.io/Vice-Visor/street-test/#ember). We rode at 100% length on level pavement in a short Windows test on VODKA 0.7.6. Slopes, longer rides and the full range of rider poses still need testing.
+[See the earlier in-game ride and side view](https://jthmz.github.io/Vice-Visor/street-test/#ember). The VODKA 0.7.6 footage shows the previous bodywork at 100% length on level pavement. The redesigned shell still needs a ride check for full steering lock, suspension travel and rider clearance.
 
 ## Rebuild the mesh
 
@@ -56,4 +56,4 @@ The included packer checks the GLB against the [published hash](landmarks.json).
 
 Joe Martin and Vice Visor contributors created the electric conversion and number 11 bodywork. The wheel assemblies, fork and handlebars adapt [Dirt Bike v1 by tevy](https://tevy.dev/models/dirt-bike), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [source credits and digest](CREDITS.txt).
 
-The proportions take inspiration from the [Stark VARG MX 1.2](https://starkfuture.com/products/stark-varg). Ember MX is an independent interpretation with its own artwork. Stark Future has no affiliation with this project.
+The [Stark VARG MX 1.2](https://starkfuture.com/products/stark-varg) inspired the cooling pattern and continuous upper profile. We compared the [MX dimension sheet](https://sama.nu/app/uploads/2024/10/varg-12-specsheetv.pdf) with the existing Ember geometry and kept Ember’s axle spacing and rider fit. Ember MX is an independent interpretation with its own artwork. Stark Future has no affiliation with this project.
