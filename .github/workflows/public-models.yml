@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Test model checks with synthetic data
+        run: python3 -B tools/test_public_models.py
       - name: Check source archive inputs
         run: python3 tools/check_public_models.py
       - name: Test public showroom with synthetic data
