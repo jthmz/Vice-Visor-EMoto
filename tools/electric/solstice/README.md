@@ -2,15 +2,20 @@
 
 ![The Volta 72 Solstice with a tall twin projector, sunset panels and deep tread](solstice.png)
 
-*Blender studio render of the included GLB. Lighting and finishes will look different in a ride.*
+*Blender studio render. Lighting and finishes can look different in a ride.*
 
-Open [solstice.glb](solstice.glb) in Blender. Look straight at the bike for the two stacked projector lamps and the 72 above them. From the side, the six bands of a setting sun are cut into separate pieces over indigo cheeks. The high tail carries two grab rails and a recessed red lamp.
+Look for two stacked projector lamps and the 72 above them. From the side, six bands of a setting sun sit over indigo panels. The high tail carries two grab rails and a recessed red lamp.
 
-This is an optional rally body for [Volta 72](../README.md). It uses the same **ID 3**, Sanchez donor and `volta-72.vvbike` filename. Keep one appearance per lab. The stock Volta source and both Bee slots stay in place.
+Solstice is an optional rally body for [Volta 72](../README.md). Vice Visor 0.4.4 ships with the standard Volta body. Both appearances use the same **ID 3**, Sanchez donor and `volta-72.vvbike` filename. Keep one appearance per lab.
 
 ## Make a pack
 
-Run these commands from the E-Moto repository root with Node 18 or newer. They use the included GLB offline. Choose a fresh output folder for every pack.
+The current E-Moto ZIP includes the render and packing tools. The team keeps the GLBs and mesh generators separately. If you have permission to use the reviewed files, keep the originals outside the project. Use a private working copy and keep it out of shared archives and public repositories.
+
+- The packer reads `tools/electric/solstice/solstice.glb` and checks the exact source hash.
+- The comparison test also reads `tools/electric/volta-72.glb` to check the parts shared with the standard body.
+
+With both local copies in place, run these commands from the E-Moto root with Node 18 or newer. Choose a fresh output folder outside the project for every pack.
 
 ~~~powershell
 node .\tools\electric\solstice\test.cjs
@@ -29,10 +34,6 @@ The packer writes only the model and its SHA-256 file. Keep the pair together. W
 
 The model has 49,003 vertices and 36,504 triangles across the frame, steering assembly and two independently rolling wheels. The test compares the retained parts to Volta, including both wheels, cockpit controls, saddle and footrests. It checks the packed slot and pivots and samples tire clearance with the frame at 80% and 150 mm of travel. Animation, lighting and actual handling still need an in-game check.
 
-To rebuild the mesh from the included Volta source, run the following from the same folder with Python 3.10 or newer. No downloads or extra packages are needed. The packer accepts the reviewed GLB only.
-
-~~~powershell
-python -B .\tools\electric\solstice\solstice.py ..\Solstice-source
-~~~
+For your own rally design, measure fresh landmarks and follow the [four-part rig guide](../../../rig-lab/ARTICULATION.md).
 
 **Credit** goes to Joe Martin and the Vice Visor project for Volta’s electric conversion and the Solstice rally kit. The running gear adapts [Dirt Bike v1 by tevy](https://tevy.dev/models/dirt-bike), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original attribution and source digest remain inside the GLB.

@@ -1,10 +1,10 @@
 # Vice Visor E-Moto
 
-**[Get Vice Visor for Windows](https://github.com/jthmz/Vice-Visor/releases/latest)** · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) · [Rider site](https://vice-visor.lovable.app/#emoto) · [Download E-Moto creator ZIP](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip)
+**[Get Vice Visor for Windows](https://github.com/jthmz/Vice-Visor/releases/latest)** · [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) · [Rider site](https://gtavicevisor.com/#emoto) · [Garage presets and tools](https://github.com/jthmz/Vice-Visor-EMoto/archive/refs/heads/main.zip)
 
 **Want to ride?** The stable Vice Visor **0.4.4** release runs on VODKA **0.7.6** and includes the Light Bee X, Ultra Bee, Volta 72 and Ember MX. Open **F10 → Spawn → E-Moto**, pick a bike and choose **Spawn parked → Ride this bike → Confirm & mount**. [Read the ride guide](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ride-in-regular-play-or-mandy-mode).
 
-**Want to build?** This repository’s optional creator ZIP includes three Garage presets for stock motorcycles, model tools and an offline showroom. You can ride all four electric bikes without installing the ZIP.
+**Want to build?** This repository’s optional creator ZIP includes three Garage presets for stock motorcycles, model tools and source for a local viewer. You can ride all four electric bikes without installing the ZIP.
 
 ## MAXAPACITY ride films
 
@@ -21,24 +21,26 @@ Ember MX is an original design inspired by the Stark VARG. This independent proj
 
 ## Pick your first ride
 
+**Players** · [Install Vice Visor](https://gtavicevisor.com/#download) for the four converted bikes. Use the Garage preset installer only if you want the three stock-bike paint and tune presets. [Editable models stay out of the public package](MODEL-POLICY.md).
+
 ![Blue and yellow Firefly concept, race number 86, on a generic electric dirt bike in the offline showroom](workbench.png)
 
 For the presets and creator tools, choose **Extract All** on the creator ZIP and open the **Vice-Visor-EMoto-main** folder. Keep the files and folders together.
 
 | I want to… | Start here |
 | --- | --- |
-| Try colors and race numbers in 3D | Double-click **showroom → index.html** in the extracted folder. Use a current Chrome or Edge browser with WebGL 2. No game or installer required. |
+| Spin the bikes | [Open the image viewer](https://gtavicevisor.com/#bee-showroom) or [build the local viewer](showroom/README.md) for your own geometry. |
 | Ride the Garage presets in offline story mode | Get the [latest signed Vice Visor release](https://github.com/jthmz/Vice-Visor/releases/latest) for Windows x64. Follow [Windows setup](https://github.com/jthmz/Vice-Visor/blob/main/docs/install.md) for the matching runner, story plugin and separate ViceHook 0.9.0 runtime. Bring your own game files for story build 1.0.2.1. [Install the presets below](#ride-in-game). |
 | Fit my own 3D model | Start with [the creator tools](#for-creators). A rideable model needs its own compatible pack and a separate [Windows bike lab](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). |
-| Inspect or pack the Volta 72 | [Open the Volta workshop](tools/electric/README.md). The model and tools are included. The optional pack needs a bike lab with a dedicated Volta slot. |
+| Inspect the Volta 72 | [See the studio render and notes](tools/electric/README.md). Choose the bike in regular Play to ride. |
 | Swap the Volta for a rally build | [Volta 72 Solstice](tools/electric/solstice/README.md) adds twin lamps, a raised tail and sunset battery panels. It uses the same Volta slot. |
-| Inspect a full-size motocross bike | [Ember MX](tools/electric/ember/README.md) includes an original scarlet race body and a 1,487 mm wheelbase. Open the GLB or [review the in-game fit tests](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests). |
+| Inspect a full-size motocross bike | [View the Ember MX angles](tools/electric/ember/README.md) or [review the in-game tests](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#ember-mx-and-full-length-ultra-tests). |
 | Compare a model in Blender and Unreal | [Measure wheel contact and check the materials](docs/mesh-review.md) before fitting a rider. |
 | See what might join the garage | [Review five Stark and Talaria candidates](docs/model-scout.md), including creator credits and the work each still needs. |
 
 **What changes in the game?** The pack adds three saved Garage designs using the game's existing Sanchez, Manchez and Enduro. The bikes keep their original engine sounds, gearing and tires. Paint can vary with lighting and the model's available surfaces. Your stock spawns stay the same.
 
-**Looking for the Surrons?** [Compare the Light Bee X and Ultra Bee in game](https://jthmz.github.io/Vice-Visor/street-test/#bees) or [rotate the upcoming models in the studio preview](https://jthmz.github.io/Vice-Visor/bee-showroom/). The original MAXAPACITY design files stay private. The showroom’s paint and race numbers stay in the viewer.
+**Looking for the Surrons?** [Compare the Light Bee X and Ultra Bee in game](https://jthmz.github.io/Vice-Visor/street-test/#bees) or [rotate the upcoming models in the studio preview](https://jthmz.github.io/Vice-Visor/bee-showroom/). The original MAXAPACITY design files stay private. The web preview uses rendered images.
 
 ## Ride in game
 
@@ -62,9 +64,7 @@ Power settings request more engine power. Grip, gearing and the surface still li
 
 ## Try the showroom
 
-Pick **Firefly**, **High Tide** or **Afterglow**, then type up to three digits in **Plate**. Drag to orbit and scroll to zoom. Try **Side → Roll wheels** to inspect the axle motion. **Wheel groups** marks the front in cyan and the rear in pink. Choose **Stock** to restore the sample's original materials.
-
-Drop a self-contained GLB to review your own geometry locally. The page works offline and keeps files on your device. **Load sample** returns to the color and plate editor. See the [workbench guide and credits](showroom/README.md).
+[Rotate both Bees](https://gtavicevisor.com/#bee-showroom) using rendered views. To examine a model you own, follow the [local viewer guide](showroom/README.md). Your file stays on your device.
 
 ## Remove or switch editions
 
@@ -88,13 +88,13 @@ With the game and launcher closed, open `%LOCALAPPDATA%\larp\data\7952987A` in F
 
 ![Volta 72 studio render showing a teal battery fairing with an orange flash, ivory race plates and laced wheels](tools/electric/volta-72.png)
 
-The **Volta 72** is our compact electric dirt bike. Look closely at the battery enclosure, exposed coil, two-tone rims and twin LED headlight. Its wheels and fork use [tevy’s CC0 Dirt Bike](https://tevy.dev/models/dirt-bike) as a starting point. The [workshop](tools/electric/README.md) includes the finished GLB, a Blender scene builder and an optional pack for a compatible lab. Installing the three Garage presets leaves this model alone.
+The **Volta 72** is our compact electric dirt bike. Look closely at the battery enclosure, exposed coil, two-tone rims and twin LED headlight. Its wheels and fork use [tevy’s CC0 Dirt Bike](https://tevy.dev/models/dirt-bike) as a starting point. The [workshop](tools/electric/README.md) contains studio notes and local tools for people who already have the source. Installing the three Garage presets leaves this model alone.
 
 ### Ember MX · 11
 
 [![Two side views and two three-quarter views of the scarlet Ember MX with a broad arched front fender, black saddle and bronze chain](tools/electric/ember/angles.png)](tools/electric/ember/README.md)
 
-The [Ember workshop](tools/electric/ember/README.md) includes the model, its generator and two offline pack modes. The images above are geometry previews. [See the in-game ride and forecourt photos](https://jthmz.github.io/Vice-Visor/street-test/#ember). We tested the full-length Ember MX on level ground in a separate Windows lab using VODKA 0.7.6. The Garage installer leaves Ember, Volta and both Bee slots alone.
+The [Ember workshop](tools/electric/ember/README.md) explains two offline pack modes for authorized local inputs. The images above are geometry previews. [See the in-game ride and forecourt photos](https://jthmz.github.io/Vice-Visor/street-test/#ember). We tested the full-length Ember MX on level ground in a separate Windows lab using VODKA 0.7.6. The Garage installer leaves Ember, Volta and both Bee slots alone.
 
 ### From the studio to the street
 
@@ -117,7 +117,7 @@ Vice Visor draws the in-game model using its own renderer. A change in a studio 
 - [Model sources, credits and conversion plan](MODELS.md)
 - [Garage, controller shortcuts and saved builds](https://github.com/jthmz/Vice-Visor/blob/main/docs/garage.md) · [Review a recorded lab ride](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md#review-a-recorded-ride)
 - Run `.\Test-Emoto.ps1` to exercise the installer on temporary profiles. Run `.\E-Moto.ps1 -Action Status` to count presets in the default profile without writing.
-- From the project root, run `node --experimental-vm-modules showroom/test.cjs` to verify the sample model and offline imports. This check needs no game or GPU.
+- From the project root, run `node --experimental-vm-modules showroom/test.cjs` to verify offline imports with synthetic geometry. This check needs no game or GPU.
 
 E-Moto has no updater of its own. It includes no game archives, runtime DLLs or story saves. The installer leaves graphics, story money and game files alone.
 

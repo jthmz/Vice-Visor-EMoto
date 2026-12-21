@@ -1,10 +1,12 @@
 # Electric dirt bike model lab
 
-The goal is a bike that looks right at a stop, turns its front wheel with the fork, aligns the rider's hands and feet, and rolls on the actual tire contact patches.
+**Want to ride?** [Vice Visor 0.4.4](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md) includes the converted Light Bee X, Ultra Bee, Volta 72 and Ember MX. Stand on level pavement, then open **F10 → Spawn → E-Moto**. You can ride all four without installing creator tools or supplying a GLB.
+
+**Working on a model?** The current E-Moto ZIP provides render previews, measurements and packing tools. The team keeps the Volta, Solstice and Ember source meshes and their generators separate from this download. Keep original artwork, private working copies and experimental exports out of shared archives. For a new bike, start with the [rig guide](rig-lab/ARTICULATION.md).
 
 ## Volta 72
 
-The [Volta 72 workshop](tools/electric/README.md) includes an electric dirt bike with original battery housing, frame, swingarm, drive, lights and graphics. Its fork and wheel assemblies come from [Dirt Bike v1 by tevy](https://tevy.dev/models/dirt-bike), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The included model has its own third rig ID. It shares the Sanchez donor with the Light Bee X. The regular Garage installer leaves both packs alone.
+The [Volta 72 workshop](tools/electric/README.md) shows the original battery housing, frame, swingarm, drive, lights and graphics. Its fork and wheel assemblies come from [Dirt Bike v1 by tevy](https://tevy.dev/models/dirt-bike), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Volta uses rig ID 3 and shares the Sanchez donor with the Light Bee X. The optional [Solstice rally body](tools/electric/solstice/README.md) uses the same slot as Volta. The regular Garage installer leaves both Bee and Volta packs alone.
 
 ## Ember MX
 
@@ -12,7 +14,7 @@ The [Volta 72 workshop](tools/electric/README.md) includes an electric dirt bike
 
 ## Models used in the Windows lab
 
-The private Light Bee X and Ultra Bee tests began with the **MAXAPACITY Sur-Ron 3D Model Pack**. Credit to MAXAPACITY for the procedural visualization models. See [MAXAPACITY on YouTube](https://www.youtube.com/@MAXAPACITY) for real-world riding. Joe Martin’s Vice Visor project adds the reduced bike assemblies, fitting, materials and runtime rendering. The source files and converted bikes stay private. The models listed below are separate research references.
+The Light Bee X and Ultra Bee tests began with the **MAXAPACITY Sur-Ron 3D Model Pack**. Credit to MAXAPACITY for the procedural visualization models. See [MAXAPACITY on YouTube](https://www.youtube.com/@MAXAPACITY) for real-world riding. Joe Martin’s Vice Visor project adds the reduced bike assemblies, fitting, materials and runtime rendering. The original design files stay private. The Windows runner uses converted ride packs. The models listed below are separate research references.
 
 ## Download candidates
 
@@ -33,7 +35,7 @@ Use [the axle fitting guide](rig-lab/README.md) for a donor comparison or [the s
 
 The [CC0 Innerscene model](https://www.innerscene.com/tools/library/3d-parts/lightweight-electric-dirt-bike-19-in-wheels-643a42ca) has 49,000 triangles and labeled wheel assemblies. The original uses the same origin for the frame and wheels. The conversion script preserves their resting positions, creates independent pivots from the tire bounds, and groups the rear sprocket with the rear wheel. It adds a one-second axle animation. Wheel spacing is approximately 1.27 m. The chain, brake calipers, handlebars and fork remain fixed during this test.
 
-[Axle-study.glb](showroom/Axle-study.glb) contains the pivoted geometry and animation. The paint and plate editor runs in the viewer. This asset has no vehicle handling, rider rig or engine integration.
+The [offline showroom](showroom/README.md) uses this generic Innerscene sample to demonstrate the axle animation, paint and plate editor. The sample has no vehicle handling, rider rig or engine integration.
 
 ## How we get from a model to a ride
 

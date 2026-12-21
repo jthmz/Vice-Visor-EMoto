@@ -1,6 +1,8 @@
 # Scouting the next electric dirt bike
 
-**Start with the smaller Stark Varg.** Its reported geometry leaves room for separate wheels, steering and new detail. The Talaria Sting is a good second project if we rebuild the heaviest parts. To ride a bike we already support, see the [Volta 72 workshop](../tools/electric/README.md).
+**Start with the smaller Stark Varg.** Its reported geometry leaves room for separate wheels, steering and new detail. The Talaria Sting is a good second project if we rebuild the heaviest parts.
+
+To ride an existing bike, use **F10 → Spawn → E-Moto** in [Vice Visor 0.4.4](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). The Windows runner includes four converted bikes. The [Volta 72 workshop](../tools/electric/README.md) shows the design and measurements. The team keeps its source mesh and generator separate from the current E-Moto ZIP.
 
 ## Five candidates for an artist
 
@@ -19,6 +21,6 @@ Checked December 15, 2026. Each Sketchfab record below had downloads enabled and
 1. **Get the file and credit together.** Sign in to Sketchfab and use the download on the model page. Prefer GLB or glTF with its associated files. Those are [platform formats](https://sketchfab.com/developers/download-api), and each listing’s available exports still need checking. Keep a copy of the licence, attribution, date and original file hash outside the repository.
 2. **Check authorship.** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) allows adaptation and redistribution with attribution. Keep the creator’s credit, source link, licence and supplied notices. Identify changes and retain earlier modification notes. The licence excludes trademark rights. Check logos and third-party parts separately. Skip game extracts and ask the creator about anything with unclear origins.
 3. **Fit the bike.** Work in metres, facing +Z with +Y up. Measure both axles, the steering axis, grips, pegs and seat. Split [frame, steering and two wheels](../rig-lab/ARTICULATION.md). Keep calipers off spinning wheels. Check the final export against **48,000 triangles and 65,535 vertices total** with opaque constant materials. Hard edges can add vertices during export.
-4. **Give it its own identity.** The [packer](../rig-lab/VVBK.md) recognizes Light Bee X, Ultra Bee, Volta 72 and [Ember MX](../tools/electric/ember/README.md). Ember is an independent design using tevy’s CC0 running gear. Its fourth slot needs a future compatible runner and plugin. Keep each model in its own slot. Start parked in a separate copy, then check tire contact, steering lock, rider reach, wheel rotation and restoration of the original bike before sharing a ride result.
+4. **Give it its own identity.** The [packer](../rig-lab/VVBK.md) recognizes Light Bee X, Ultra Bee, Volta 72 and [Ember MX](../tools/electric/ember/README.md). Ember is an independent design using tevy’s CC0 running gear. It occupies the fourth slot. A new model needs a compatible runner and plugin. Keep source meshes and trial exports private. Start parked in a separate copy, then check tire contact, steering lock, rider reach, wheel rotation and restoration of the original bike before sharing a ride result.
 
 For a different starting point, [Innerscene’s CC0 electric dirt bike](https://www.innerscene.com/tools/library/3d-parts/lightweight-electric-dirt-bike-19-in-wheels-643a42ca) is available as a GLB. Our [axle study](../MODELS.md#included-study) shows how to turn its wheels around their hubs.

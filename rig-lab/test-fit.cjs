@@ -1,30 +1,33 @@
 'use strict'
 const assert=require('node:assert/strict')
-const fs=require('node:fs')
-const path=require('node:path')
+const {axleFixture}=require('./fixture-bike.cjs')
 const {parse,template,fit}=require('./fit-axles.cjs')
-const base=process.argv[2] || path.join(__dirname,'..','showroom')
-const sample=fs.readFileSync(path.join(base,'sample.glb'))
-const study=fs.readFileSync(path.join(base,'Axle-study.glb'))
-const original=parse(sample), pivoted=parse(study)
+const bytes=axleFixture()
+const original=parse(bytes), pivoted=parse(axleFixture({pivots:true}))
 const near=(a,b,eps=1e-7)=>assert.ok(Math.abs(a-b)<eps,a+' does not match '+b)
 const close=(a,b)=>{ assert.equal(a.length,b.length); a.forEach((v,i)=>near(v,b[i])) }
 const transform=(m,v)=>[0,1,2].map(i=>m[i+12]+v[0]*m[i]+v[1]*m[i+4]+v[2]*m[i+8])
 const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
 const first=fit(original,pivoted)
-near(first.sourceWheelbase,1.27)
-near(first.donorWheelbase,1.27)
+near(first.sourceWheelbase,1.25)
+near(first.donorWheelbase,1.25)
 near(first.uniformScale,1)
 assert.equal(first.engineReady,false)
 close(first.sourceWorldToDonorWorld,identity)
-assert.deepEqual(first.wheels.front.parts.map(p=>p.index),[14,15,16,17])
-assert.deepEqual(fit(pivoted,original).wheels.rear.parts.map(p=>p.index),[22,23,24,25,4])
+assert.ok(first.warnings.some(s=>s.includes('Animations ignored')))
+const reverse=fit(pivoted,original)
+assert.deepEqual(reverse.wheels.front.parts.map(p=>p.index),[0])
+assert.deepEqual(reverse.wheels.rear.parts.map(p=>p.index),[1,2])
+close(transform(reverse.wheels.rear.parts[1].sourceNodeToScaledHub,[0,.25,0]),[0,0,.03125])
 for(const w of Object.values(first.wheels)){
+  assert.equal(w.sourceMode,'bounds')
+  assert.equal(w.donorMode,'origin')
+  near(w.sourceVerticalHalfExtent,.25)
   near(w.centerResidual,0)
   near(w.approximateGroundGap,0)
   close(transform(w.rigidHubToDonorWorld,[0,0,0]),w.donorCenter)
 }
-console.log('CC0 sample and axle study agree to 0.1 micrometre, including the rear sprocket mapping.')
+console.log('Synthetic tire bounds and axle pivots agree, including the offset rear disc.')
 
 // glTF with a transformed parent, exact joint names and nested matrices.
 // This is a deterministic math fixture. It has no real vehicle measurements.
@@ -39,6 +42,8 @@ function reference(){
 }
 const donor=json(reference())
 const map={source:template(original),donor:{front:{node:'Steering knuckle',mode:'origin'},rear:{node:2,mode:'origin'}}}
+map.source.front.parts=[0]
+map.source.rear.parts=[1,2]
 const scaled=fit(original,donor,map)
 near(scaled.donorWheelbase,3)
 near(scaled.uniformScale,3/first.sourceWheelbase)
@@ -63,7 +68,7 @@ console.log('Rotated, translated and scaled synthetic donor aligns both hubs and
 
 // Missing, ambiguous, stale or structurally incompatible data must fail closed.
 assert.throws(()=>fit(original,donor),/ambiguous/)
-assert.throws(()=>parse(sample.subarray(0,25)),/header/)
+assert.throws(()=>parse(bytes.subarray(0,25)),/header/)
 const cyclic=reference()
 cyclic.nodes[2].children=[0]
 assert.throws(()=>json(cyclic),/cyclic/)
@@ -79,10 +84,10 @@ const bounds=JSON.parse(JSON.stringify(map))
 bounds.donor.front.mode='bounds'
 assert.throws(()=>fit(original,donor,bounds),/rigid wheel mesh/)
 const both=JSON.parse(JSON.stringify(map))
-both.source.rear.parts.push(14)
+both.source.rear.parts.push(0)
 assert.throws(()=>fit(original,donor,both),/both wheels/)
 const mismatch=template(pivoted)
-mismatch.front.tire=25
+mismatch.front.tire=1
 assert.throws(()=>fit(pivoted,donor,{source:mismatch,donor:map.donor}),/disagree/)
 assert.equal(fit(original,original).warnings.some(s=>s.includes('self-check')),true)
-console.log('Validation passed. All checks used local sample files or in-memory fixtures.')
+console.log('Axle validation passed using only in-memory fixtures.')

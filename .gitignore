@@ -3,7 +3,19 @@
 *.vvbike.sha256
 
 # Creator inputs and editor outputs can contain third-party models.
-# Already tracked showroom examples remain tracked.
+# Keep the editable designs and local showroom build private.
+/showroom/index.html
+/tools/electric/volta.py
+/tools/electric/ember/ember.py
+/tools/electric/solstice/solstice.py
+*.[gG][lL][bB]
+*.[gG][lL][tT][fF]
+*.stl
+*.ply
+*.dae
+*.usdz
+*.7z
+*.rar
 *.glb
 *.gltf
 *.fbx

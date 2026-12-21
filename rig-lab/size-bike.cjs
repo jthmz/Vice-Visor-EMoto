@@ -9,11 +9,6 @@ const references=new Map([
   ['light-bee-x',{inches:49.4,url:'https://sur-ron.co.uk/light-bee-x/'}],
   ['ultra-bee-hp',{inches:54.3,url:'https://sur-ron.co.uk/ultra-bee-hp/'}]
 ])
-// Only the exact CC0 models have independently inspected wheel picks.
-const studies=new Set([
-  'aa161f7992326d23f8bde514007cd56a30aaf0a0dc0aa0285fe692e95a8abf32',
-  '728c9b69ab888fd8d29b06f65438511491bb66cb154c092cf231d731c7e4f986'
-])
 const maxBytes=64*1024*1024
 function check(ok,msg) { if(!ok) throw Error(msg) }
 function read(file,cap) {
@@ -67,12 +62,9 @@ function resize(bytes,label,mapping) {
   const ref=references.get(label)
   check(ref,'Select exactly light-bee-x or ultra-bee-hp. The filename never chooses a wheelbase.')
   const scene=inspect(bytes)
-  const study=studies.has(scene.sha256)
-  if(mapping!==undefined || !study){
-    check(mapping?.verifiedWheelCenters===true && mapping.source?.sha256===scene.sha256,
-      'External model requires a matching --template JSON with verifiedWheelCenters set to true.')
-  }
-  const source=mapping===undefined ? template(scene) : mapping.source
+  check(mapping?.verifiedWheelCenters===true && mapping.source?.sha256===scene.sha256,
+    'Sizing requires a matching --template JSON with verifiedWheelCenters set to true.')
+  const source=mapping.source
   const target=Math.round(ref.inches*25400)/1e6
   const align=referencePair(target)
   const report=align(scene,source)
@@ -93,7 +85,7 @@ function resize(bytes,label,mapping) {
   const header=Buffer.from(bytes.subarray(0,20))
   const binary=bytes.subarray(20+header.readUInt32LE(12))
   const total=header.length+json.length+pad.length+binary.length
-  check(total<=maxBytes,'Scaled file exceeds the showroom size limit.')
+  check(total<=maxBytes,'Scaled file exceeds the 64 MiB size limit.')
   header.writeUInt32LE(total,8)
   header.writeUInt32LE(json.length+pad.length,12)
   const output=Buffer.concat([header,json,pad,binary])
@@ -102,7 +94,7 @@ function resize(bytes,label,mapping) {
   check(Math.abs(checked.sourceWheelbase-target)<1e-7,'Scaled GLB failed the wheelbase check.')
   return {output,report:{
     status:'Wheelbase study only',engineReady:false,
-    sourceKind:study ? 'CC0 Innerscene sample' : 'User-supplied geometry',
+    sourceKind:'User-supplied geometry',
     sourceSha256:scene.sha256,outputSha256:reloaded.sha256,
     reference:label,referenceUrl:ref.url,nominalInches:ref.inches,
     originalMeters:report.sourceWheelbase,nominalMeters:target,measuredMeters:Number(checked.sourceWheelbase.toFixed(9)),
@@ -116,13 +108,13 @@ function main(args) {
     console.log(JSON.stringify(sizingTemplate(read(args[1],maxBytes)),null,2))
     return
   }
-  check(args.length===3 || args.length===4,
-    'Usage: node size-bike.cjs --template INPUT.glb  |  node size-bike.cjs light-bee-x|ultra-bee-hp INPUT.glb NEW.glb [mapping.json]')
+  check(args.length===4,
+    'Usage: node size-bike.cjs --template INPUT.glb  |  node size-bike.cjs light-bee-x|ultra-bee-hp INPUT.glb NEW.glb mapping.json')
   const [label,input,dest,mapfile]=args
   check(path.extname(dest).toLowerCase()==='.glb' && path.resolve(input).toLowerCase()!==path.resolve(dest).toLowerCase() &&
     !path.resolve(dest).slice(path.parse(path.resolve(dest)).root.length).includes(':'),
     'Choose a separate new .glb output path.')
-  const mapping=mapfile===undefined ? undefined : JSON.parse(read(mapfile,8*1024*1024).toString('utf8').replace(/^\uFEFF/,''))
+  const mapping=JSON.parse(read(mapfile,8*1024*1024).toString('utf8').replace(/^\uFEFF/,''))
   const {output,report}=resize(read(input,maxBytes),label,mapping)
   // Exclusive open avoids a check-then-overwrite race and protects hard links.
   fs.writeFileSync(dest,output,{flag:'wx'})

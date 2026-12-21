@@ -4,12 +4,11 @@ Already have a reduced model with each mesh assigned to an assembly? [Prepare th
 
 Compare your own bike with an authorized donor export before adapting its wheels. The offline Node CLI prints a JSON report and never changes either bike. It needs Node.js 16 or newer and no packages. It reads only the local model and optional mapping files specified on the command line. It never fetches external buffers, textures or URIs.
 
-## Try the included study
+## Check the fit math without model files
 
-Run these commands from the folder containing `fit-axles.cjs`. The first two files are the same CC0 Innerscene bike before and after the pivot edit. The expected result is a wheelbase near 1.27 m in each, a scale of 1 and an identity world transform. This comparison checks the math. It supplies no measurements for an in-game bike.
+Run this command from the folder containing `fit-axles.cjs`. It generates two tiny wheel assemblies in memory. The first describes the hubs by tire bounds. The second places the same geometry under animated axle pivots. Both have a 1.25 m wheelbase, so the expected scale is 1 and the world transform is the identity. A separate synthetic donor checks rotation, translation and scale.
 
 ```powershell
-node .\fit-axles.cjs ..\showroom\sample.glb ..\showroom\Axle-study.glb
 node .\test-fit.cjs
 ```
 
@@ -30,13 +29,13 @@ The template lists candidate scene nodes for each file and locks the mapping to 
 - **tire** optionally identifies a separate rigid tire mesh for a rough vertical radius and pivot check. A centre discrepancy above 10% of the tire's vertical half extent or 2 mm, whichever is larger, stops the fit.
 - **parts** optionally lists source mesh nodes that should spin with the wheel. Include the rim, tire, hub, spokes and brake rotor. Keep the fork, caliper and chain out. Put the rear sprocket in the rear list only when it is a separate rigid piece. Each part must belong to just one wheel. Donor parts and candidate lists are informational.
 
-An example using the pivoted study as the source and two hypothetical donor joints follows. Replace the donor names with real nodes from your export. Keep the generated hashes when using the template.
+This example uses the test fixture’s two axle pivots, tires and rear disc with two hypothetical donor joints. Replace the indices and names with the nodes from your exports. Keep the hashes from your generated template.
 
 ```json
 {
   "source": {
-    "front": { "node": 31, "mode": "origin", "tire": 17, "parts": [14, 15, 16, 17] },
-    "rear": { "node": 32, "mode": "origin", "tire": 25, "parts": [22, 23, 24, 25, 4] }
+    "front": { "node": 3, "mode": "origin", "tire": 0, "parts": [0] },
+    "rear": { "node": 4, "mode": "origin", "tire": 1, "parts": [1, 2] }
   },
   "donor": {
     "front": { "node": "wheel_f", "mode": "origin" },

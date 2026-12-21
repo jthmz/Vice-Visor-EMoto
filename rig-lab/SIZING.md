@@ -1,6 +1,6 @@
 # Optional wheelbase sizing
 
-The sizing tool produces a **new GLB study** at a chosen nominal wheelbase. The donor alignment CLI remains read-only. Scaling the included CC0 bike still gives you the same Innerscene study, with its wheelbase adjusted. It does not give you a Light Bee X or Ultra Bee mesh, an engine conversion or an in-game vehicle.
+The sizing tool scales a model you supply and writes a **new GLB** at a chosen nominal wheelbase. The reference sets the hub spacing. You supply the geometry and verify the wheel centers. The separate donor alignment CLI remains read-only.
 
 | Exact reference | Published wheelbase | Metres |
 | --- | ---: | ---: |
@@ -9,13 +9,11 @@ The sizing tool produces a **new GLB study** at a chosen nominal wheelbase. The 
 
 Choose the reference explicitly. The tool never guesses a model from a file name. Check the year and trim of your model, particularly for the Ultra Bee HP.
 
-## Try the sample
+## Check sizing without model files
 
-Run this in PowerShell from the folder containing the scripts, with Node 16 or newer. Each command below needs a fresh output name. Only the two known Innerscene study files can skip the manual mapping step, identified by their exact SHA-256.
+Run this in PowerShell from the folder containing the scripts, with Node 16 or newer. The test generates simple wheel geometry, checks both references and verifies that animation tracks survive resizing. Its command-line checks create and remove temporary files under the script folder.
 
 ```powershell
-node .\size-bike.cjs light-bee-x ..\showroom\Axle-study.glb .\Study-49in.glb
-node .\size-bike.cjs ultra-bee-hp ..\showroom\Axle-study.glb .\Study-54in.glb
 node .\test-size.cjs
 ```
 
@@ -33,4 +31,4 @@ Inspect the model visually. In the JSON file, select the actual front and rear w
 node .\size-bike.cjs light-bee-x .\Bike.glb .\Bike-sized.glb .\Bike-hubs.json
 ```
 
-The tool measures centre-to-centre distance in the rest pose. It wraps the original roots in a single uniformly scaled parent, preserving node indices, animation tracks, credits and binary data. The whole scene, including the tire radius, scales by the same factor. It reopens the result in memory and checks the measured distance before exclusively creating the output file. Existing files are never replaced. Inspect the new GLB in the showroom before using it for further work. Rest-pose bounds cannot establish real-world identity, handling, steering or rider fit.
+The tool measures centre-to-centre distance in the rest pose. It wraps the original roots in a single uniformly scaled parent, preserving node indices, animation tracks, credits and binary data. The whole scene, including the tire radius, scales by the same factor. It reopens the result in memory and checks the measured distance before exclusively creating the output file. Existing files are never replaced. Inspect the new GLB in your modeling tool before using it for further work. Rest-pose bounds cannot establish real-world identity, handling, steering or rider fit.
