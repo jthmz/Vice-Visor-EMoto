@@ -99,10 +99,6 @@ function suggested(scene,side) {
         selection.parts=hit.node.children
         const rubber=hits.filter(([n,s])=>selection.parts.includes(n.index) && /tyrerubber$/.test(s))
         if(rubber.length===1) selection.tire=rubber[0][0].index
-      } else if(/wheel with knobby tyre and disc - Tyre rubber$/.test(hit.name)) {
-        // The included CC0 sample has four co-located materials per wheel.
-        const prefix=hit.name.split(' - ')[0]+' - '
-        selection.parts=hits.filter(([n])=>n.name.startsWith(prefix)).map(([n])=>n.index)
       }
       return selection
     }

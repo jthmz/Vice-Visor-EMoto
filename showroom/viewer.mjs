@@ -50,17 +50,18 @@ const shadow = new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
   map:new T.CanvasTexture(gradient),transparent:true,depthWrite:false
 }))
 shadow.rotation.x = -Math.PI/2
+shadow.visible=false
 scene.add(shadow)
 
 let model, parts=[], yaw=.52, pitch=.17, zoom=1, spin=false, heading=0, extent=new T.Vector3(2,1,1)
-let frame=0, previous=0, mixer, rolling=false
+let frame=0, previous=0, mixer, animations=[], playing=false
 const draw = () => { if(!frame) frame=requestAnimationFrame(render) }
 function render(time) {
   frame=0
   const w=canvas.clientWidth, h=canvas.clientHeight
   if (!w || !h) return
   if (spin) yaw+=Math.min(64,time-previous)*.00042
-  if (rolling && mixer) mixer.update(Math.min(64,time-previous)*.001)
+  if (playing && mixer) mixer.update(Math.min(64,time-previous)*.001)
   previous=time
   const span=Math.hypot(extent.x,extent.z)
   const half=Math.max(extent.y*1.35, span*1.19*h/w,
@@ -73,12 +74,14 @@ function render(time) {
   camera.lookAt(0,0,0)
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
-  if (spin || rolling) draw()
+  if (spin || playing) draw()
 }
-new ResizeObserver(()=>{
+function resize() {
+  if (canvas.hidden) return
   renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)
   draw()
-}).observe($('stage'))
+}
+new ResizeObserver(resize).observe($('stage'))
 const toggle = (id,on) => $(id).setAttribute('aria-pressed',String(on))
 function auto(on) {spin=on;toggle('spin',spin);draw()}
 function view(y,p) {yaw=y;pitch=p;zoom=1;auto(false)}
@@ -86,12 +89,23 @@ $('orbit').onclick=()=>view(heading+.52,.17)
 $('side').onclick=()=>view(heading,0)
 $('front').onclick=()=>view(heading+Math.PI/2,0)
 $('spin').onclick=()=>auto(!spin)
-$('axles').onclick=()=>{
-  if(!mixer) return
-  rolling=!rolling
-  toggle('axles',rolling)
+function play(on) {
+  playing=on
+  toggle('play',on)
+  put('play',on?'Pause':'Play')
   draw()
 }
+function rest() {
+  play(false)
+  mixer?.stopAllAction()
+}
+$('play').onclick=()=>{
+  if (!mixer) return
+  if (!playing) mixer.clipAction(animations[$('clip').selectedIndex]).play()
+  play(!playing)
+}
+$('clip').onchange=rest
+$('rewind').onclick=rest
 function scale(factor) {zoom=T.MathUtils.clamp(zoom*factor,.35,6);draw()}
 $('out').onclick=()=>scale(.8)
 $('in').onclick=()=>scale(1.25)
@@ -150,104 +164,46 @@ function dispose(root) {
     free(obj.skeleton)
   })
 }
-// Only the bundled design has these known panel locations. Dropped models
-// retain all of their materials and UVs.
-let restoreStudy=()=>{}
 let measuredSpacing=0
-function reference(which){
-  const lb=which==='lbx'
-  toggle('lbx',lb)
-  toggle('ultra',!lb)
-  $('specs').href='https://sur-ron.co.uk/'+(lb?'light-bee-x/':'ultra-bee-hp/')
-  const m=(lb?49.4:54.3)*.0254
-  const diff=Math.round((m-measuredSpacing)*1000)
-  put('fitResult', measuredSpacing>0 && Number.isFinite(measuredSpacing)
-    ? 'Target '+m.toFixed(3)+' m · '+(diff===0?'Within 1 mm':Math.abs(diff)+' mm '+(diff>0?'longer':'shorter'))+' · Scale to '+(m/measuredSpacing*100).toFixed(1)+'%'
-    : 'Identify both wheel groups to estimate a scale.')
+function compare() {
+  const input=$('target')
+  const target=input.valueAsNumber
+  if (!(measuredSpacing>0 && Number.isFinite(measuredSpacing)))
+    return put('fitResult','Load a model with front and rear wheel labels.')
+  if (!input.value || !input.validity.valid)
+    return put('fitResult','Enter a target from 1 to 10,000 mm.')
+  const actual=measuredSpacing*1000
+  const diff=Math.round(target-actual)
+  const change=diff===0?'Within 1 mm':Math.abs(diff)+' mm '+(diff>0?'longer':'shorter')
+  put('fitResult','Target is '+change+' · Scale to '+(target/actual*100).toFixed(1)+'%')
 }
-for(const id of ['lbx','ultra']) $(id).onclick=()=>reference(id)
-function customKit(gltf,rows) {
-  const pieces=new Map(rows.map(r=>[gltf.parser.associations.get(r.obj)?.meshes,r]))
-  const panel=pieces.get(27)
-  if (!panel) return ()=>{}
-  const geometry=panel.obj.geometry
-  const pos=geometry.getAttribute('position'),stockUV=geometry.getAttribute('uv')
-  const plateUV=stockUV.clone()
-  for(let i=0;i<pos.count;i++) {
-    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
-    const front=x>.65
-    const u=front ? .5-z/.207 : .5+Math.sign(z)*(x-.299+(y-.657)*.18)/.286
-    const v=front ? .5+(y-.996)/.18 : .5+(y-.657-(x-.299)*.18)/.151
-    plateUV.setXY(i,u,v)
+$('target').oninput=compare
+
+function unload() {
+  rest()
+  auto(false)
+  mixer=null
+  animations=[]
+  $('clip').replaceChildren()
+  $('playback').hidden=true
+  if (model) {
+    for (const item of parts) item.obj.material=item.original
+    scene.remove(model)
+    dispose(model)
   }
-  const plate=document.createElement('canvas')
-  plate.width=768
-  plate.height=512
-  const pen=plate.getContext('2d'),map=new T.CanvasTexture(plate)
-  map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=4
-  const label=new T.MeshBasicMaterial({map})
-  const main=new T.MeshStandardMaterial({metalness:.15,roughness:.45})
-  const trim=new T.MeshStandardMaterial({metalness:.17,roughness:.35})
-  const choices=[['#243565','#ffca30'],['#182746','#209fff'],['#b5c7d7','#b265ff']]
-  const originals=new Map()
-  function recolor(i,material) {
-    const item=pieces.get(i)
-    if(!item)return
-    if(!originals.has(item))originals.set(item,item.original)
-    item.original=material
-  }
-  function reset(){
-    geometry.setAttribute('uv',stockUV)
-    for(const [item,mat] of originals)item.original=mat
-  }
-  let selected=0
-  function pick(index) {
-    selected=index
-    reset()
-    for(let i=0;i<4;i++)toggle('kit'+i,i===index)
-    $('number').disabled=index===3
-    if (index!==3) {
-      const [base,accent]=choices[index]
-      main.color.set(base)
-      trim.color.set(accent)
-      trim.emissive.set(accent).multiplyScalar(.18)
-      pen.fillStyle='#101323'
-      pen.fillRect(0,0,768,512)
-      pen.fillStyle=accent
-      pen.fillRect(0,0,768,92)
-      pen.fillRect(0,460,768,52)
-      pen.fillStyle='#111326'
-      pen.textAlign='center'
-      pen.font='italic 900 54px Arial'
-      pen.fillText('VICE  VISOR',384,70)
-      pen.fillStyle='#fff'
-      pen.font='italic 900 375px Arial Black, Arial'
-      pen.fillText($('number').value||'86',370,408,640)
-      map.needsUpdate=true
-      geometry.setAttribute('uv',plateUV)
-      for(const i of [0,10,26])recolor(i,main)
-      for(const i of [1,11,14,21,22])recolor(i,trim)
-      recolor(27,label)
-    }
-    surface('paint')
-  }
-  $('kits').hidden=false
-  for(let i=0;i<4;i++)$('kit'+i).onclick=()=>pick(i)
-  $('number').oninput=e=>{
-    e.target.value=e.target.value.replace(/\D/g,'').slice(0,3)
-    pick(selected)
-  }
-  pick(0)
-  return ()=>{
-    reset()
-    for(let i=0;i<4;i++)$('kit'+i).onclick=null
-    $('number').oninput=null
-    $('kits').hidden=true
-    for(const m of [main,trim,label,map])m.dispose()
-  }
+  model=null
+  parts=[]
+  cursor=null
 }
-function install(gltf,name,sample) {
+
+function showViewer(loaded) {
+  canvas.hidden=!loaded
+  shadow.visible=loaded
+  $('welcome').hidden=loaded
+  for (const id of ['clear','views','surface']) $(id).disabled=!loaded
+  if (loaded) resize()
+}
+function install(gltf,name) {
   const obj=gltf.scene
   obj.updateMatrixWorld(true)
   const bounds=new T.Box3().setFromObject(obj,true)
@@ -286,26 +242,20 @@ function install(gltf,name,sample) {
   heading=span>0 ? Math.atan2(-delta.z,delta.x) : size.x<size.z ? Math.PI/2 : 0
   put('spacing',span>0 ? '~'+span.toFixed(3)+' m' : 'Unidentified')
   measuredSpacing=span
-  reference($('ultra').getAttribute('aria-pressed')==='true'?'ultra':'lbx')
+  compare()
   const factor=2/max
   const root=new T.Group()
   root.add(obj)
   root.position.copy(center).multiplyScalar(-factor)
   root.scale.setScalar(factor)
-  if (model) {
-    restoreStudy()
-    for (const item of parts) item.obj.material=item.original
-    scene.remove(model)
-    dispose(model)
-  }
+  unload()
   model=root
-  rolling=false
-  toggle('axles',false)
-  mixer?.stopAllAction()
-  const clip=gltf.animations.find(c=>c.name==='VV_AxleCheck')
-  mixer=clip ? new T.AnimationMixer(obj) : null
-  if (mixer) mixer.clipAction(clip).play()
-  $('axles').disabled=!mixer
+  animations=gltf.animations.filter(clip=>clip.tracks.length)
+  if (animations.length) {
+    mixer=new T.AnimationMixer(obj)
+    animations.forEach((clip,i)=>$('clip').add(new Option(clip.name || 'Clip '+(i+1),String(i))))
+    $('playback').hidden=false
+  }
   parts=rows
   scene.add(model)
   extent.copy(size).multiplyScalar(factor)
@@ -320,12 +270,11 @@ function install(gltf,name,sample) {
   put('joints',joints)
   for(const [k,n] of Object.entries(counts)) put(k,n ? n+' mesh'+(n===1?'':'es') : 'Unidentified')
   put('summary',labeled?'Both wheel labels found':'Check wheel labels')
-  put('verdict',mixer ?
-    'Choose Side and Roll wheels to check both axle pivots. The chain stays fixed in this study.' :
-    labeled ? 'Spacing estimates the distance between group centers. Inspect both axles before rigging.' :
-    'Look for separate wheel geometry. Names such as Front wheel and Rear wheel help identify parts.')
+  put('verdict',labeled ?
+    'Spacing estimates the distance between group centers. Inspect both axles before rigging.' :
+    'Names such as Front wheel and Rear wheel help identify separate wheel geometry.')
+  showViewer(true)
   surface('paint')
-  restoreStudy=sample ? customKit(gltf,rows) : ()=>{}
   view(heading+.52,.17)
 }
 let serial=0
@@ -333,30 +282,46 @@ async function openModel(file) {
   const request=++serial
   let parsed
   try {
-    if(file && (!/\.glb$/i.test(file.name) || file.size>limit)) throw Error('Choose a .glb file up to 64 MiB.')
+    if(!file || !/\.glb$/i.test(file.name) || file.size>limit) throw Error('Choose a .glb file up to 64 MiB.')
     state('Inspecting local geometry…')
-    const data=file ? await file.arrayBuffer() :
-      Uint8Array.from(atob($('sample').textContent), c=>c.charCodeAt(0)).buffer
+    const data=await file.arrayBuffer()
+    if (serial!==request) return
     header(data)
     parsed=await new GLTFLoader(manager).parseAsync(data,'')
     if (serial!==request) return dispose(parsed.scene)
-    install(parsed,file ? 'Local   /   '+file.name : 'Study 01   /   Innerscene • Electric dirt bike', !file)
+    install(parsed,'Local   /   '+file.name)
     state('Local view only. No uploads or game changes.')
   } catch (err) {
-    if (parsed?.scene && parsed.scene.parent!==model) dispose(parsed.scene)
+    if (parsed?.scene && (!model || parsed.scene.parent!==model)) dispose(parsed.scene)
     if (serial===request) {
       if(!model) {put('name','Load failed');put('summary','No geometry loaded')}
       state('Could not open model. '+String(err.message).slice(0,120),true)
     }
   }
 }
-$('open').onclick=()=>$('file').click()
+for (const id of ['open','choose']) {
+  $(id).disabled=false
+  $(id).onclick=()=>$('file').click()
+}
 $('file').onchange=e=>{
   const file=e.target.files[0]
   e.target.value=''
   if(file) openModel(file)
 }
-$('reset').onclick=()=>openModel(null)
+$('clear').onclick=()=>{
+  ++serial
+  unload()
+  showViewer(false)
+  for (const id of ['tris','meshes','materials','clips','joints','fw','rw','fork','spacing']) put(id,'—')
+  measuredSpacing=0
+  compare()
+  surface('paint')
+  put('scale','Bounds in meters')
+  put('summary','Open a model to inspect it')
+  put('verdict','')
+  put('name','Local file viewer')
+  state('Model cleared. Choose another local file.')
+}
 window.ondragover=e=>{
   e.preventDefault()
   $('drop').hidden=false
@@ -367,4 +332,3 @@ window.ondrop=e=>{
   $('drop').hidden=true
   if(e.dataTransfer.files[0]) openModel(e.dataTransfer.files[0])
 }
-openModel(null)

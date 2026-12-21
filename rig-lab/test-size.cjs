@@ -3,16 +3,18 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const path=require('node:path')
 const {spawnSync}=require('node:child_process')
+const {axleFixture}=require('./fixture-bike.cjs')
 const {parse}=require('./fit-axles.cjs')
 const {resize,sizingTemplate}=require('./size-bike.cjs')
-const showroom=process.argv[2] || path.join(__dirname,'..','showroom')
-const sample=fs.readFileSync(path.join(showroom,'sample.glb'))
-const study=fs.readFileSync(path.join(showroom,'Axle-study.glb'))
+const plain=axleFixture(), animated=axleFixture({pivots:true})
 const binary=b=>b.subarray(20+b.readUInt32LE(12))
 for(const [ref,m] of [['light-bee-x',1.25476],['ultra-bee-hp',1.37922]]) {
-  for(const input of [study,sample]) {
+  for(const input of [plain,animated]) {
     const before=Buffer.from(input)
-    const {output,report}=resize(input,ref)
+    const picks=sizingTemplate(input)
+    assert.equal(picks.verifiedWheelCenters,false)
+    assert.throws(()=>resize(input,ref,picks),/verifiedWheelCenters/)
+    const {output,report}=resize(input,ref,{...picks,verifiedWheelCenters:true})
     assert.deepEqual(input,before)
     assert.deepEqual(binary(input),binary(output))
     const source=parse(input).g,scaled=parse(output).g
@@ -23,25 +25,18 @@ for(const [ref,m] of [['light-bee-x',1.25476],['ultra-bee-hp',1.37922]]) {
     assert.deepEqual(scaled.meshes,source.meshes)
     assert.deepEqual(scaled.asset,source.asset)
     assert.equal(report.engineReady,false)
+    assert.equal(report.originalMeters,1.25)
     assert.ok(Math.abs(report.measuredMeters-m)<1e-8)
   }
-  console.log(ref+' validated at '+m+' m with original CC0 model and animated study.')
+  console.log(ref+' validated at '+m+' m with flat and animated synthetic wheels.')
 }
-assert.throws(()=>resize(sample,'ultra-bee'),/Select exactly/)
-assert.throws(()=>resize(sample,'constructor'),/Select exactly/)
-assert.throws(()=>resize(sample.subarray(0,38),'light-bee-x'),/header/)
+assert.throws(()=>resize(plain,'ultra-bee'),/Select exactly/)
+assert.throws(()=>resize(plain,'constructor'),/Select exactly/)
+assert.throws(()=>resize(plain.subarray(0,38),'light-bee-x'),/header/)
 assert.throws(()=>resize(Buffer.from('{}'),'light-bee-x'),/GLB/)
 
-// This simulated external GLB uses different wheel labels. The true picks
-// are known because this test derives the fixture from the CC0 model.
-const other=Buffer.from(sample)
-for(const name of ['Front wheel','Rear wheel']) {
-  let pos=0
-  while((pos=other.indexOf(name,pos))>=0) {
-    other.fill(0x58,pos,pos+name.length)
-    pos+=name.length
-  }
-}
+// Ambiguous names need explicit node picks. Relabeling also changes the hash.
+const other=axleFixture({named:false})
 const ref='light-bee-x'
 const map=sizingTemplate(other)
 assert.equal(map.source.front.node,null)
@@ -50,9 +45,9 @@ assert.throws(()=>resize(other,ref),/template/)
 assert.throws(()=>resize(other,ref,map),/verifiedWheelCenters/)
 map.verifiedWheelCenters=true
 assert.throws(()=>resize(other,ref,map),/ambiguous/)
-map.source.front={node:17,mode:'bounds'}
-map.source.rear={node:25,mode:'bounds'}
-assert.throws(()=>resize(sample,ref,map),/matching/)
+map.source.front={node:0,mode:'bounds'}
+map.source.rear={node:1,mode:'bounds'}
+assert.throws(()=>resize(plain,ref,map),/matching/)
 const {report}=resize(other,ref,map)
 assert.equal(report.sourceKind,'User-supplied geometry')
 assert.ok(Math.abs(report.measuredMeters-1.25476)<1e-8)

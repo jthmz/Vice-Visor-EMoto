@@ -4,13 +4,17 @@
 
 *Blender Cycles studio preview. Lighting, clearcoat and seat texture can look different in the game.*
 
-Open [volta-72.glb](volta-72.glb) in Blender to inspect the compact electric chassis. The source includes separate wheel assemblies, a steering unit, a battery enclosure, an electric drive cover, a coil spring and a chain. The narrow seat sits about 82 cm above the ground. The paint scheme uses Midnight Atlantic, ivory and tangerine.
+**To ride Volta 72**, open **F10 → Spawn → E-Moto → Volta 72** in [Vice Visor 0.4.4](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md). The Windows runner already includes the converted bike. You can play without a GLB or any of the tools below.
 
-Try [Solstice](solstice/README.md) for a taller rally silhouette with twin projector lamps, a sunflower battery shell and a raised tail. It shares Volta’s ride slot and packs into a separate folder.
+The compact chassis carries a narrow seat about 82 cm above the ground. The wheels and fork move independently of the frame. Look for the exposed coil, chain and battery enclosure in Midnight Atlantic, ivory and tangerine.
+
+See [Solstice](solstice/README.md) for a taller rally silhouette with twin projector lamps, a sunflower battery shell and a raised tail. That optional body uses Volta’s ride slot.
 
 ## Make an optional bike pack
 
-Use **Node 18 or newer**. In PowerShell, start at the root of an extracted Vice Visor E-Moto checkout. The commands use the included GLB and run offline.
+The current E-Moto ZIP includes the render, measurements and packing tools. The team keeps the Volta GLB and the script that builds its mesh separately. The packer checks the exact source file against the SHA-256 below. For your own design, follow the [four-part rig guide](../../rig-lab/ARTICULATION.md).
+
+If you already have permission to use the reviewed GLB, keep your original outside the project. In a private working copy, place a copy at `tools/electric/volta-72.glb`. Keep that folder off public remotes and out of shared archives. With **Node 18 or newer**, run these commands in PowerShell from the E-Moto root.
 
 ~~~powershell
 node .\tools\electric\test-volta.cjs
@@ -31,33 +35,32 @@ Check the bike on level pavement before approving a trial. Look for contact unde
 
 ## Recreate the studio preview
 
-With Blender 4.5 on your path, this creates an editable CPU Cycles scene and renders a small draft. Omit `--draft` to save only the scene. Use a new directory for each run. No game, network or third-party add-ons are needed.
+The Blender scene uses the reviewed GLB and Volta’s steering and wheel landmarks. With those inputs available and Blender 4.5 on your path, this creates an editable CPU Cycles scene and renders a small draft. Omit `--draft` to save only the scene. Use a new directory for each run.
 
 ~~~powershell
 blender --background --factory-startup --threads 1 --python-exit-code 1 --python .\tools\electric\studio.py -- .\tools\electric\volta-72.glb ..\Volta-Studio --draft
 ~~~
 
-In `Volta-72.blend`, spin the **fw** and **rw** empties around local X. Rotate **steer** around local Z to see the fork and front wheel turn together. The two cameras show the drive and chain sides. Keep edits in your own scene. The pack command checks the included asset’s SHA-256 before splitting it. For a custom mesh, measure fresh landmarks and follow the [four-part rig guide](../../rig-lab/ARTICULATION.md).
+In `Volta-72.blend`, spin the **fw** and **rw** empties around local X. Rotate **steer** around local Z to see the fork and front wheel turn together. The two cameras show the drive and chain sides. Keep edits in your own scene.
 
-## Build the mesh from the original source
+## Check a local copy
 
-The optional Python 3.10+ converter uses the standard library. Download [tevy’s pinned Dirt Bike v1 LOD0](https://tevy.dev/models/dirt-bike/v1/lod0.glb) to a sibling file named `dirt-bike-v1-lod0.glb`. The converter checks the original source digest before reading its geometry, then reconstructs the running gear and applies the Volta design. It writes a new GLB, measured landmarks and credits outside this repository. The original file stays unchanged.
+Compare the result with the **Volta GLB** row. The first digest identifies the original running gear from tevy for attribution.
 
 ~~~powershell
-python -B .\tools\electric\volta.py ..\dirt-bike-v1-lod0.glb ..\Volta-rebuilt
-Get-FileHash ..\Volta-rebuilt\volta-72.glb -Algorithm SHA256
+Get-FileHash .\tools\electric\volta-72.glb -Algorithm SHA256
 ~~~
 
 | Measurement | Reviewed asset |
 | --- | --- |
 | Original input SHA-256 | `1d7e3c531acd519281015e17a0408fa7a6f3d7749e7c2367e3016b270c903fbe` |
-| Included GLB SHA-256 | `ec0c0ba1559a680bc1d32bc75f75e348780e2c40c4ade1d578abd0ede9fe80fc` |
+| Volta GLB SHA-256 | `ec0c0ba1559a680bc1d32bc75f75e348780e2c40c4ade1d578abd0ede9fe80fc` |
 | Vertices and triangles | 44,910 and 34,612 |
 | Wheelbase and fork rake | 1,260 mm and 27° from vertical |
 | Front and rear axle heights | 297.43 mm and 291.43 mm |
 | Steering pivot, X Y Z | 0, 852.82, 325.85 mm |
 
-The converter supports only this specific source revision. It reads the compressed wheel and steering geometry, discards the original petrol body, and builds the rest of the motorcycle with new parts and material assignments. The rigid GLB preserves the current [pack format](../../rig-lab/VVBK.md) and uses constant colors. The Blender scene adds material detail separately.
+The [ride pack](../../rig-lab/VVBK.md) uses constant colors. The Blender scene adds material detail separately.
 
 ## Credit
 

@@ -1,7 +1,17 @@
 * text=auto
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
-*.glb binary
+*.[gG][lL][bB] binary export-ignore
+*.[gG][lL][tT][fF] export-ignore
+*.blend* export-ignore
+*.fbx export-ignore
+*.obj export-ignore
+*.vvbike export-ignore
+showroom/index.html export-ignore
+tools/electric/volta.py export-ignore
+tools/electric/ember/ember.py export-ignore
+tools/electric/solstice/solstice.py export-ignore
 *.png binary
 *.html text eol=lf
 *.txt text eol=lf
+.githooks/* text eol=lf

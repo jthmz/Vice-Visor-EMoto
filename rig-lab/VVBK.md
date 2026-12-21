@@ -1,6 +1,8 @@
 # Packing a four-part bike
 
-[pack-bike.cjs](pack-bike.cjs) converts a locally approved split export to one bounded binary mesh and a checksum file for a compatible renderer. The packer never installs files or launches a game. The public repository contains no private vehicle geometry. Keep the source, donor export, reports, output and approvals outside public project folders.
+[pack-bike.cjs](pack-bike.cjs) converts a locally approved split export to one binary mesh and a checksum file for a compatible renderer. The packer never installs files or launches a game. Keep the source, donor export, reports, output and approvals outside public project folders.
+
+**Just riding?** [Vice Visor 0.4.4](https://github.com/jthmz/Vice-Visor/blob/main/docs/e-moto.md) includes four converted ride packs. Choose **F10 → Spawn → E-Moto**. The steps below are for creators testing a separate local pack.
 
 ## Pick the right mode
 
@@ -25,9 +27,9 @@ Use Node 18 or newer. Run `node .\test-pack.cjs` for a synthetic conversion and 
 | volta-72 | 3 | sanchez | 0x10D323D555AC74DB |
 | ember-mx | 4 | manchez | 0x502184DCCEADEC47 |
 
-For the included [Volta 72](../tools/electric/README.md), use the dedicated pack command and the reviewed anchors. It uses its own file and rig ID even though it shares the Sanchez donor. Earlier runners with only two slots cannot load it.
+The dedicated [Volta 72](../tools/electric/README.md), [Solstice](../tools/electric/solstice/README.md) and [Ember MX](../tools/electric/ember/README.md) packers each check an exact local GLB against a reviewed digest. The current E-Moto ZIP omits those source meshes and their generators. If you have permission to use one of the reviewed inputs, follow its guide in a private working copy. For a custom mesh, use the split export and profile below.
 
-[Ember MX](../tools/electric/ember/README.md) has its own packer and a fourth ID. It needs a future runner and plugin with an explicit Ember slot. Never rename an Ember pack to replace an Ultra Bee.
+Volta uses its own file and rig ID even though it shares the Sanchez donor with Light Bee X. Solstice uses the Volta filename and slot. Ember needs a runner and plugin that support ID 4. Never rename an Ember pack to replace an Ultra Bee.
 
 For a stationary check, make a private profile like this one. Record the reviewed values as 64 lowercase hex digits. The source digest covers the reduced input GLB before splitting. The rig digest covers the final rig.json bytes.
 

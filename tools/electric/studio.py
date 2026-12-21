@@ -17,7 +17,14 @@ def setup(source):
     if not bpy.app.background:
         raise RuntimeError("Use Blender in background mode with factory startup")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from volta import LANDMARKS
+    # The studio can use a private input without its original generator.
+    # Same axle and steering locations as pack-volta.cjs, in glTF metres.
+    LANDMARKS = {
+        "front": (0, .2974285714285714, .630),
+        "rear": (0, .2914285714285714, -.630),
+        "steerTop": (0, .9214285714285714, .2908922862857143),
+        "steerBottom": (0, .7842135667035627, .3608068232456045),
+    }
     from tevy import CREDIT
     from model import linear
     with source.open("rb") as f:

@@ -1,0 +1,27 @@
+name: Public model boundary
+on:
+  push:
+    branches: [main, ride/emoto-081]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  public-tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check source archive inputs
+        run: python3 tools/check_public_models.py
+      - name: Test public showroom with synthetic data
+        working-directory: showroom
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+      - name: Check synthetic bike fit and sizing
+        run: |
+          node rig-lab/test-fit.cjs
+          node rig-lab/test-size.cjs

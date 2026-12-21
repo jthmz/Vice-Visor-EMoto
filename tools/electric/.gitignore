@@ -1,5 +1,4 @@
-# Reviewed CC0 running gear with original Volta bodywork. Keep every
-# other local model and all ride packages ignored by the root rules.
-!volta-72.glb
-!/solstice/solstice.glb
-!/ember/ember-mx.glb
+# The root ignores all editable models. Do not exempt individual bikes.
+/volta.py
+/solstice/solstice.py
+/ember/ember.py

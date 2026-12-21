@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-export only the reviewed public Volta asset. No installation or game access.
+// Requires a separate, locally supplied Volta input. No installation or game access.
 'use strict'
 const {createHash}=require('node:crypto')
 const fs=require('node:fs')
