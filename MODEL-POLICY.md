@@ -11,4 +11,6 @@ Players can [install Vice Visor](https://gtavicevisor.com/#download) and select 
 
 ## Check a contribution
 
+Run `python -B tools/test_public_models.py` to try the checks against synthetic examples. These checks detect common mistakes, including some renamed archives, encoded links and model generators. They cannot recognize every representation of a mesh.
+
 Keep private inputs outside the checkout. Run `python tools/check_public_models.py` after staging changes. To opt into the local pre-commit check in a clone that has no custom hooks, run `git config --local core.hooksPath .githooks`. The check reads the staged contents. CI repeats it on both public branches and pull requests. CI reports violations after a push, so check before pushing. Review preview URLs and the final installer inventory as well.

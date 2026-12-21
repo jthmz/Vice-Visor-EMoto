@@ -1,34 +1,69 @@
 """Check the staged public tree. This cannot revoke existing copies or old commits."""
+from base64 import b64encode
+from html import unescape
 from pathlib import PurePosixPath
 import re
 import subprocess
 import sys
+from urllib.parse import unquote
 
 # Deny source geometry, alternate archives and hand-built studio payloads.
-DENIED = re.compile(
-    r"\.(?:glb|gltf|fbx|obj|stl|ply|dae|usdz?|usda|usdc|3ds|blend\d*|uasset|umap|"
-    r"vvbike|zip|7z|rar|tar|tar\.gz|tgz|gz|bz2|xz)(?:$|[.?#])", re.I
+MODELS = (
+    r"glb|gltf|fbx|obj|stl|ply|dae|usdz?|usda|usdc|3ds|blend\d*|uasset|umap|vvbike"
 )
+DENIED = re.compile(rf"\.(?:{MODELS}|zip|7z|rar|tar|tgz|gz|bz2|xz|zst)(?:$|[.?#])", re.I)
 PRIVATE = {
     "showroom/index.html",
+    "showroom/axles.cjs",
     "tools/electric/volta.py",
     "tools/electric/solstice/solstice.py",
     "tools/electric/ember/ember.py",
 }
-# GLB magic, embedded GLB v2 base64 (including data URIs), glTF JSON and LFS pointers.
+# Check binary headers independently of the filename. Text references to the
+# ride pack format are expected in the rig tools and their documentation.
 MAGIC = b"glTF" + bytes([2, 0, 0, 0])
-EMBED = b"Z2xU" + b"RgIAAA"
-LINK = re.compile(rb"""(?:https?://(?!tevy\.dev/models/dirt-bike/v1/lod0\.glb)|(?:src|href)=["']/?)[^\s"'<>()]*?\.(?:glb|gltf|vvbike)(?=[?'"\s)#<]|$)""", re.I)
+PACK = b"VVBK0001"
+HEADERS = (
+    PACK, b"BLENDER", b"Kaydara FBX Binary", b"PXR-USDC", b"version https://git-lfs.github.com/spec/",
+    b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08", b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07",
+    b"\x1f\x8b\x08", b"BZh", b"\xfd7zXZ\x00", b"\x28\xb5\x2f\xfd",
+)
+# Only the first ten base64 characters are independent of the following byte.
+EMBEDDED = tuple(b64encode(header)[:10] for header in (MAGIC, PACK))
+PUBLIC_DONOR = "https://tevy.dev/models/dirt-bike/v1/lod0.glb"
+LINK = re.compile(
+    r"""(?:\b(?:src|href)\s*=\s*|\]\(\s*<?|(?=(?:https?:)?//))"""
+    r"""(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^\s"'\x60<>()\[\]]+))""", re.I
+)
+MODEL_LINK = re.compile(rf"\.(?:{MODELS})(?=[?#&,;:.!/]|$)", re.I)
+
+
+def direct_link(blob):
+    # Normalize URL escapes, HTML entities and JSON slashes. Keep encoded
+    # spaces within their URL while scanning Markdown and unquoted links.
+    text = blob.decode("utf-8", "replace").replace("%20", "+")
+    text = unescape(unquote(text)).replace("\\/", "/")
+    for match in LINK.finditer(text):
+        url = match.group(match.lastindex).strip()
+        if url != PUBLIC_DONOR and MODEL_LINK.search(url):
+            return True
+    return False
 
 
 def blocked(path, blob):
     if path.casefold() in PRIVATE or DENIED.search(PurePosixPath(path).name):
         return True
-    if MAGIC in blob or EMBED in blob or blob.startswith(b"version https://git-lfs.github.com/spec/"):
+    if blob.startswith(HEADERS) or blob[257:262] == b"ustar":
+        return True
+    if MAGIC in blob or any(prefix in blob for prefix in EMBEDDED):
+        return True
+    # Production generators construct a Model and request parts on it. The
+    # generic library defines those methods but never assembles a bike.
+    if re.search(rb"\bModel\s*\(", blob) and re.search(rb"\.part\s*\(", blob):
         return True
     if blob.lstrip().startswith(b"{") and all(k in blob for k in (b'"asset"', b'"meshes"', b'"accessors"')):
         return True
-    return bool(LINK.search(blob))
+    return direct_link(blob)
 
 
 def main():

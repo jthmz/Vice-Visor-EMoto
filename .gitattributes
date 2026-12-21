@@ -8,6 +8,7 @@
 *.obj export-ignore
 *.vvbike export-ignore
 showroom/index.html export-ignore
+showroom/axles.cjs export-ignore
 tools/electric/volta.py export-ignore
 tools/electric/ember/ember.py export-ignore
 tools/electric/solstice/solstice.py export-ignore

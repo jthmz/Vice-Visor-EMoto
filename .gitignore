@@ -5,6 +5,7 @@
 # Creator inputs and editor outputs can contain third-party models.
 # Keep the editable designs and local showroom build private.
 /showroom/index.html
+/showroom/axles.cjs
 /tools/electric/volta.py
 /tools/electric/ember/ember.py
 /tools/electric/solstice/solstice.py
